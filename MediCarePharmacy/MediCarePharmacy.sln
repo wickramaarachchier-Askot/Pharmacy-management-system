@@ -1,0 +1,60 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34330.188
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MediCarePharmacy.Models", "MediCarePharmacy.Models\MediCarePharmacy.Models.csproj", "{27F80735-2167-5CA0-80A8-852E6EB55CC7}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MediCarePharmacy.Data", "MediCarePharmacy.Data\MediCarePharmacy.Data.csproj", "{B921F76B-2934-5956-AAE7-75C5FBAF6DB7}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MediCarePharmacy.Business", "MediCarePharmacy.Business\MediCarePharmacy.Business.csproj", "{DD4A1B84-E9F1-5CDA-9F3C-2422046FDB5B}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MediCarePharmacy.WPF", "MediCarePharmacy.WPF\MediCarePharmacy.WPF.csproj", "{321EA332-E0B7-56F6-934E-5725B942D81E}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "MediCarePharmacy.Tests", "MediCarePharmacy.Tests\MediCarePharmacy.Tests.csproj", "{678C5C18-FE1E-5238-80DB-596FD83717B9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Database", "Database", "{43705592-7F90-5B15-B79D-BA0EE3F9BD35}"
+	ProjectSection(SolutionItems) = preProject
+		Database\CreateDatabase.sql = Database\CreateDatabase.sql
+		Database\CreateTables.sql = Database\CreateTables.sql
+		Database\SampleData.sql = Database\SampleData.sql
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Documentation", "Documentation", "{1C664175-57F7-562B-A489-157359163DE3}"
+	ProjectSection(SolutionItems) = preProject
+		Documentation\README.md = Documentation\README.md
+		Documentation\DatabaseDesign.md = Documentation\DatabaseDesign.md
+		Documentation\TestCases.md = Documentation\TestCases.md
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{27F80735-2167-5CA0-80A8-852E6EB55CC7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{27F80735-2167-5CA0-80A8-852E6EB55CC7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{27F80735-2167-5CA0-80A8-852E6EB55CC7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{27F80735-2167-5CA0-80A8-852E6EB55CC7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B921F76B-2934-5956-AAE7-75C5FBAF6DB7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B921F76B-2934-5956-AAE7-75C5FBAF6DB7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B921F76B-2934-5956-AAE7-75C5FBAF6DB7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B921F76B-2934-5956-AAE7-75C5FBAF6DB7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DD4A1B84-E9F1-5CDA-9F3C-2422046FDB5B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DD4A1B84-E9F1-5CDA-9F3C-2422046FDB5B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DD4A1B84-E9F1-5CDA-9F3C-2422046FDB5B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DD4A1B84-E9F1-5CDA-9F3C-2422046FDB5B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{321EA332-E0B7-56F6-934E-5725B942D81E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{321EA332-E0B7-56F6-934E-5725B942D81E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{321EA332-E0B7-56F6-934E-5725B942D81E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{321EA332-E0B7-56F6-934E-5725B942D81E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{678C5C18-FE1E-5238-80DB-596FD83717B9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{678C5C18-FE1E-5238-80DB-596FD83717B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{678C5C18-FE1E-5238-80DB-596FD83717B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{678C5C18-FE1E-5238-80DB-596FD83717B9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

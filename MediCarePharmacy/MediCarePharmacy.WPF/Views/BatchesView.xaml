@@ -1,0 +1,149 @@
+<UserControl x:Class="MediCarePharmacy.WPF.Views.BatchesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:controls="clr-namespace:MediCarePharmacy.WPF.Controls">
+    <Grid Margin="28,24,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="560" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="380" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Stock alert cards -->
+        <UniformGrid Grid.ColumnSpan="3" Columns="5" Margin="0,0,-12,4">
+            <controls:StatCard Title="In stock" Icon="CheckCircle" Value="{Binding Summary.InStock}" Caption="medicines above reorder level"
+                               Accent="{StaticResource SuccessBrush}" AccentLight="{StaticResource SuccessLightBrush}" />
+            <controls:StatCard Title="Low stock" Icon="AlertCircle" Value="{Binding Summary.LowStock}" Caption="at or below reorder level"
+                               Accent="{StaticResource WarningBrush}" AccentLight="{StaticResource WarningLightBrush}" />
+            <controls:StatCard Title="Out of stock" Icon="PackageVariantRemove" Value="{Binding Summary.OutOfStock}" Caption="no sellable units"
+                               Accent="{StaticResource ErrorBrush}" AccentLight="{StaticResource ErrorLightBrush}" />
+            <controls:StatCard Title="Expiring soon" Icon="CalendarAlert" Value="{Binding ExpiringCount}"
+                               Caption="{Binding ExpiryAlertDays, StringFormat=batches within {0} days}"
+                               Accent="{StaticResource WarningBrush}" AccentLight="{StaticResource WarningLightBrush}" />
+            <controls:StatCard Title="Expired" Icon="CalendarRemove" Value="{Binding ExpiredCount}" Caption="batches blocked from sale"
+                               Accent="{StaticResource ErrorBrush}" AccentLight="{StaticResource ErrorLightBrush}" />
+        </UniformGrid>
+
+        <!-- Filters -->
+        <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Card}" Padding="14" Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBox Style="{StaticResource SearchBox}" materialDesign:HintAssist.Hint="Search medicine, medicine ID, batch number or supplier"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                <ComboBox Grid.Column="2" Style="{StaticResource FilterComboBox}" materialDesign:HintAssist.Hint="Show"
+                          ItemsSource="{Binding StatusFilters}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                          SelectedValue="{Binding StatusFilter}" />
+            </Grid>
+        </Border>
+
+        <!-- Batches -->
+        <Border Grid.Row="2" Style="{StaticResource Card}">
+            <DockPanel>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding Batches.Count, StringFormat={}{0} batches (sorted by expiry - FEFO order)}" Style="{StaticResource SectionTitle}" />
+                    <Button HorizontalAlignment="Right" Style="{StaticResource PrimaryButton}" Command="{Binding NewCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Plus" VerticalAlignment="Center" />
+                            <TextBlock Text="New batch" Margin="6,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <DataGrid Style="{StaticResource AppDataGrid}" ItemsSource="{Binding Batches}" SelectedItem="{Binding Selected}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Medicine" Binding="{Binding MedicineName}" Width="1.5*" />
+                        <DataGridTextColumn Header="Batch no" Binding="{Binding BatchNumber}" Width="100" />
+                        <DataGridTextColumn Header="Supplier" Binding="{Binding SupplierName, TargetNullValue=-}" Width="1.2*" />
+                        <DataGridTextColumn Header="Qty" Binding="{Binding AvailableQuantity}" Width="60" ElementStyle="{StaticResource RightCell}" />
+                        <DataGridTextColumn Header="Price" Binding="{Binding SellingPrice, StringFormat=N2}" Width="80" ElementStyle="{StaticResource RightCell}" />
+                        <DataGridTextColumn Header="Mfg" Binding="{Binding ManufacturingDate, StringFormat=yyyy-MM-dd}" Width="95" />
+                        <DataGridTextColumn Header="Expiry" Binding="{Binding ExpiryDate, StringFormat=yyyy-MM-dd}" Width="95" />
+                        <DataGridTemplateColumn Header="Status" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Badge}" Background="{Binding ExpiryStatus, Converter={StaticResource StatusBrush}, ConverterParameter=Light}">
+                                        <TextBlock Text="{Binding ExpiryStatus}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{Binding ExpiryStatus, Converter={StaticResource StatusBrush}}" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- Form -->
+        <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="18,8,18,18">
+                    <Button Style="{StaticResource SecondaryButton}" Content="Clear" Command="{Binding NewCommand}" Margin="0,0,8,0" />
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ContentSave" VerticalAlignment="Center" />
+                            <TextBlock Text="Save batch" Margin="6,0,0,0" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="18">
+                        <TextBlock Text="{Binding FormTitle}" Style="{StaticResource SectionTitle}" />
+                        <Border Style="{StaticResource FormError}" Visibility="{Binding FormError, Converter={StaticResource NullToVis}}">
+                            <TextBlock Text="{Binding FormError}" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" />
+                        </Border>
+                        <ComboBox Style="{StaticResource FormComboBox}" materialDesign:HintAssist.Hint="Medicine *" IsEnabled="{Binding IsNew}"
+                                  ItemsSource="{Binding Medicines}" DisplayMemberPath="DisplayName" SelectedValuePath="MedicineId"
+                                  SelectedValue="{Binding MedicineId}" IsTextSearchEnabled="True" />
+                        <TextBox Style="{StaticResource FormTextBox}" materialDesign:HintAssist.Hint="Batch number *" CharacterCasing="Upper"
+                                 Text="{Binding BatchNumber, UpdateSourceTrigger=PropertyChanged}" />
+                        <ComboBox Style="{StaticResource FormComboBox}" materialDesign:HintAssist.Hint="Supplier"
+                                  ItemsSource="{Binding Suppliers}" DisplayMemberPath="CompanyName" SelectedValuePath="SupplierId"
+                                  SelectedValue="{Binding SupplierId}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Style="{StaticResource FormTextBox}" materialDesign:HintAssist.Hint="Purchase price *"
+                                     Text="{Binding PurchasePrice, StringFormat=0.00}" />
+                            <TextBox Grid.Column="2" Style="{StaticResource FormTextBox}" materialDesign:HintAssist.Hint="Selling price *"
+                                     Text="{Binding SellingPrice, StringFormat=0.00}" />
+                        </Grid>
+                        <TextBox Style="{StaticResource FormTextBox}" materialDesign:HintAssist.Hint="Available quantity *"
+                                 materialDesign:HintAssist.HelperText="Whole number; stock can never be negative"
+                                 Text="{Binding AvailableQuantity}" />
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <DatePicker Style="{StaticResource FormDatePicker}" materialDesign:HintAssist.Hint="Manufacturing date *"
+                                        SelectedDate="{Binding ManufacturingDate}" />
+                            <DatePicker Grid.Column="2" Style="{StaticResource FormDatePicker}" materialDesign:HintAssist.Hint="Expiry date *"
+                                        SelectedDate="{Binding ExpiryDate}" />
+                        </Grid>
+                        <TextBox Style="{StaticResource FormTextBox}" materialDesign:HintAssist.Hint="Reason for stock adjustment"
+                                 materialDesign:HintAssist.HelperText="Required when the quantity is changed (recorded in the audit log)"
+                                 Visibility="{Binding IsEditing, Converter={StaticResource BoolToVis}}"
+                                 Text="{Binding AdjustmentReason, UpdateSourceTrigger=PropertyChanged}" />
+                        <Border Background="{StaticResource MedicalBlueLightBrush}" CornerRadius="10" Padding="12" Margin="0,8,0,0">
+                            <TextBlock Style="{StaticResource MutedText}" Foreground="{StaticResource NavyBrush}"
+                                       Text="Stock normally enters through Purchases. Use this form for opening stock and stock-count corrections. Expired batches can never be sold; the POS always picks the earliest-expiring batch first (FEFO)." />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

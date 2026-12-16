@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediCare Pharmacy preview</title>
+<meta name="claude:search" content="Interactive preview of the MediCare Pharmacy Management System, a desktop pharmacy app for NIBM coursework. Sign in as administrator, pharmacist or cashier and click through the dashboard, point of sale, medicines, batch inventory, purchases, customers, reports, users and settings. Navy and medical-blue Material Design look with a sidebar, KPI cards, charts and data tables. Similar to a pharmacy POS or inventory management dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<style>
+:root{color-scheme:light dark;--navy:#173B69;--navy2:#10294A;--blue:#2D7DD2;--bg:light-dark(#F5F7FA,#0d1522);--card:light-dark(#fff,#16212f);--ink:light-dark(#1F2937,#e6ebf2);--mut:light-dark(#6B7280,#9aa6b6);--line:light-dark(#E5E7EB,#273447);--soft:light-dark(#E8F1FB,#1b2d45);--ok:#2E9E5B;--okl:light-dark(#E6F5EC,#173326);--warn:#E07F00;--warnl:light-dark(#FFF4E0,#3a2a12);--err:#D64545;--errl:light-dark(#FDECEC,#3b1c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#login .brand{background:linear-gradient(135deg,#173B69,#2D7DD2);color:#fff;padding:clamp(28px,6vw,64px);display:flex;flex-direction:column;justify-content:center;gap:14px}
+#login .logo{width:72px;height:72px;border-radius:20px;background:#ffffff33;display:grid;place-items:center;font-size:40px}
+#login h1{font-size:clamp(34px,5vw,46px);line-height:1.05;margin:8px 0 0}
+#login .brand p{color:#dce8f7;margin:0;max-width:46ch}
+#login .form{display:grid;place-items:center;padding:24px 16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;width:min(400px,100%);box-shadow:0 6px 24px #173b6914}
+.panel h2{margin:0;color:var(--navy);font-size:26px}
+:root[data-theme=dark] .panel h2{color:#cfe0f5}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.roles button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 4px;cursor:pointer;font-size:13px;min-height:44px}
+.roles button:hover{border-color:var(--blue)}
+@media(max-width:760px){#login{grid-template-columns:1fr}#login .brand{padding-block:32px}}
+</style>
+<section id="login">
+  <div class="brand">
+    <div class="logo"><i class="mdi mdi-medical-bag"></i></div>
+    <h1>MediCare</h1>
+    <div style="font-size:19px;color:#dce8f7">Pharmacy Management System</div>
+    <p>Batch-level inventory with FEFO, a fast point of sale, purchase management, expiry alerts and professional reports in one secure desktop application.</p>
+    <p style="font-size:13px"><i class="mdi mdi-shield-check"></i> Role-based access · hashed passwords · audit trail</p>
+  </div>
+  <div class="form">
+    <form class="panel" id="loginForm">
+      <h2>Welcome back</h2>
+      <div class="mut">Sign in to continue</div>
+      <div class="roles">
+        <button type="button" data-a="demo" data-u="admin">Administrator</button>
+        <button type="button" data-a="demo" data-u="pharmacist">Pharmacist</button>
+        <button type="button" data-a="demo" data-u="cashier">Cashier</button>
+      </div>
+      <label class="fld"><span>Username</span><input id="lu" autocomplete="username" value="admin"></label>
+      <label class="fld"><span>Password</span><input id="lp" type="password" autocomplete="current-password" value="Admin@123"></label>
+      <div id="lerr" class="errbox" hidden></div>
+      <button class="btn navy wide" type="submit"><i class="mdi mdi-login"></i> Sign in</button>
+      <p class="mut small" style="margin:14px 0 0">Web preview of the WPF app with sample data. Demo logins: admin / Admin@123, pharmacist / Pharma@123, cashier / Cashier@123.</p>
+    </form>
+  </div>
+</section>
+
+<style>
+#app{display:none;grid-template-columns:240px minmax(0,1fr);min-height:100%}
+#app.on{display:grid}
+aside{background:var(--navy);color:#c9d6e8;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+aside .top{display:flex;gap:12px;align-items:center;padding:22px 20px 24px}
+aside .top b{display:block;color:#fff;font-size:19px}
+aside .ic{width:42px;height:42px;border-radius:12px;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:24px;flex:none}
+nav{flex:1;overflow:auto;padding:0 10px}
+nav button{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;color:inherit;padding:0 14px;height:44px;border-radius:10px;cursor:pointer;text-align:left;font-size:14px;margin:2px 0}
+nav button i{font-size:20px}
+nav button:hover{background:#1f4a80;color:#fff}
+nav button.on{background:var(--blue);color:#fff}
+.me{margin:10px 12px 16px;padding:12px;border-radius:12px;background:var(--navy2);display:flex;gap:10px;align-items:center}
+.av{width:38px;height:38px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.me b{color:#fff;display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me small{font-size:12px}
+.topbar{background:var(--card);border-bottom:1px solid var(--line);padding:12px clamp(16px,3vw,28px);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.topbar h1{margin:0;font-size:21px;color:var(--navy);line-height:1.2}
+:root[data-theme=dark] .topbar h1{color:#cfe0f5}
+.chip{background:var(--soft);color:var(--navy);border-radius:8px;padding:6px 12px;font-size:13px;white-space:nowrap}
+:root[data-theme=dark] .chip{color:#cfe0f5}
+main{min-width:0}
+#page{padding:clamp(16px,2.6vw,28px)}
+.note{font-size:13px;color:var(--mut);padding:8px clamp(16px,3vw,28px) 0}
+@media(max-width:900px){
+  #app{grid-template-columns:1fr}
+  aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
+  aside .top{padding:12px 16px}
+  nav{flex:1 1 100%;order:3;display:flex;overflow-x:auto;padding:0 8px 10px;gap:4px}
+  nav button{width:auto;white-space:nowrap;flex:none}
+  .me{margin:8px 12px 8px auto;padding:6px 10px}
+}
+</style>
+<div id="app">
+  <aside>
+    <div class="top"><div class="ic"><i class="mdi mdi-medical-bag"></i></div><div><b>MediCare</b><small>Pharmacy Management</small></div></div>
+    <nav id="nav"></nav>
+    <div class="me"><div class="av" id="av"></div><div style="flex:1"><b id="meName"></b><small id="meRole"></small></div><button class="ib light" data-a="logout" title="Sign out"><i class="mdi mdi-logout"></i></button></div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <div><h1 id="pt"></h1><div class="mut small" id="ps"></div></div>
+      <div style="display:flex;gap:8px;align-items:center"><span class="chip" id="today"></span><button class="ib" data-a="refresh" title="Refresh"><i class="mdi mdi-refresh"></i></button><button class="ib" data-a="logout" title="Sign out"><i class="mdi mdi-logout"></i></button></div>
+    </div>
+    <div class="note">Web preview with sample data. In the desktop app every figure comes live from SQL Server.</div>
+    <div id="page"></div>
+  </main>
+</div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 2px 10px #173b690d}
+.card h3{margin:0 0 12px;font-size:16px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{justify-content:space-between}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:18px;align-items:start}
+.g3{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.kpi{display:flex;gap:14px;align-items:center}
+.kpi .k{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:24px;flex:none}
+.kpi b{display:block;font-size:21px;line-height:1.2}
+.stack-y>*+*{margin-top:18px}
+.g2.pos{grid-template-columns:minmax(0,1fr) minmax(0,440px)}.g2.rep{grid-template-columns:minmax(0,290px) minmax(0,1fr)}.g2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1050px){.g2,.g2.pos,.g2.rep,.g2.even,.g3{grid-template-columns:1fr}}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.fld input,.fld select,.fld textarea,.in{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--card);font-size:16px}
+.fld textarea{min-height:76px;resize:vertical}
+.fld input:focus,.fld select:focus,.in:focus,.fld textarea:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+.fld.bad input,.fld.bad select{border-color:var(--err)}
+.fld em{display:block;color:var(--err);font-style:normal;font-size:13px;margin-top:3px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;margin-bottom:8px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.btn{border:0;border-radius:8px;min-height:40px;padding:0 16px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center;font-size:14px}
+.btn:hover{filter:brightness(1.07)}.btn:focus-visible,.ib:focus-visible,nav button:focus-visible{outline:3px solid #9cc6f3;outline-offset:2px}
+.btn.navy{background:var(--navy)}.btn.ok{background:var(--ok)}.btn.err{background:var(--err)}
+.btn.ghost{background:none;color:var(--blue);border:1px solid var(--line)}
+:root[data-theme=dark] .btn.ghost{color:#8fc1f5}
+.btn.wide{width:100%;min-height:46px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.ib{border:0;background:none;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:20px;color:var(--navy);display:inline-grid;place-items:center}
+:root[data-theme=dark] .ib{color:#cfe0f5}
+.ib.light{color:#c9d6e8}.ib.red{color:var(--err)}
+.ib:hover{background:var(--soft)}
+.errbox{background:var(--errl);color:var(--err);border-radius:8px;padding:9px 12px;margin-bottom:12px;font-size:14px}
+.infobox{background:var(--soft);border-radius:10px;padding:12px;font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:13px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;white-space:nowrap}
+tbody tr[data-a]{cursor:pointer}
+tbody tr[data-a]:hover{background:var(--soft)}
+tr.sel{background:var(--soft);box-shadow:inset 3px 0 var(--blue)}
+.b{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.b.ok{background:var(--okl);color:var(--ok)}.b.warn{background:var(--warnl);color:var(--warn)}.b.err{background:var(--errl);color:var(--err)}.b.info{background:var(--soft);color:var(--blue)}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border-bottom:0}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.filters .in{margin:0}
+.tot{background:var(--bg);border-radius:10px;padding:12px 14px;margin:12px 0}
+.tot .row{justify-content:space-between}
+.big{font-size:24px;font-weight:700;color:var(--navy)}
+:root[data-theme=dark] .big{color:#cfe0f5}
+.qty{display:inline-flex;align-items:center;gap:2px}
+.qty span{width:30px;text-align:center;font-weight:600}
+.chart{width:100%;display:block}
+.donut{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.legend div{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.replist button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:10px;border-radius:10px;cursor:pointer;align-items:flex-start}
+.replist button:hover{background:var(--bg)}.replist button.on{background:var(--soft)}
+.replist .k{width:34px;height:34px;border-radius:9px;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-size:18px;flex:none}
+.sum{display:flex;flex-wrap:wrap;gap:12px 30px;background:var(--bg);border-radius:10px;padding:12px 14px;margin-top:12px}
+.sum b{display:block;font-size:16px}
+#modal{position:fixed;inset:0;background:#0b1a2f80;display:none;place-items:center;padding:16px;z-index:9}
+#modal.on{display:grid}
+#modal .panel{width:min(440px,100%);max-height:92vh;overflow:auto}
+.receipt{font:13px/1.45 Consolas,"Courier New",monospace;background:#fff;color:#111;border:1px solid var(--line);border-radius:10px;padding:16px;white-space:pre-wrap;overflow-x:auto}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1f2937;color:#fff;border-radius:8px;padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:92vw}
+#toast.on{opacity:1}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8em;color:var(--mut);white-space:normal}.stack td:empty{display:none}.stack tbody tr{border-bottom:1px solid var(--line)}.two{grid-template-columns:1fr}}
+</style>
+<div id="modal"><div class="panel" id="mbody"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const T=new Date();T.setHours(0,0,0,0);
+const D=n=>{const d=new Date(T);d.setDate(d.getDate()+n);return d};
+const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const dts=d=>`${ds(d)} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fmt=v=>Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
+let seed=26101;const rnd=()=>(seed=(seed*1103515245+12345)%2147483648)/2147483648;
+
+const S={user:null,page:'dashboard',form:null,err:{},sel:null,q:{},
+ set:{name:'MediCare Pharmacy',address:'No. 120, Galle Road, Colombo 03',phone:'+94 11 234 5678',email:'info@medicare.lk',reg:'NMRA/PH/2026/0457',header:'Your health, our priority',footer:'Thank you! Please check your medicines before leaving.',showCustomer:true,code:'LKR',symbol:'Rs.',expiryDays:90,reorder:20,lowAlerts:true,maxCashier:10,maxPharm:15},
+ pos:{q:'',med:null,batch:0,qty:1,cart:[],cust:'',disc:0,method:'Cash',tend:'',ref:''},
+ po:{sup:'',inv:'',date:ds(T),lines:[],now:true,med:'',bn:'',mfg:ds(D(-30)),exp:ds(D(730)),qty:1,cost:0,sell:0},
+ rep:{type:null,from:ds(D(-30)),to:ds(T),q:''}};
+const money=v=>S.set.symbol+' '+fmt(v);
+
+const USERS=[
+ {id:1,u:'admin',pw:'Admin@123',name:'Nimal Perera',role:'Administrator',email:'admin@medicare.lk',phone:'0771234567',active:true,last:dts(new Date())},
+ {id:2,u:'pharmacist',pw:'Pharma@123',name:'Dr. Kavindi Silva',role:'Pharmacist',email:'pharmacist@medicare.lk',phone:'0712345678',active:true,last:ds(D(-1))+' 08:42'},
+ {id:3,u:'cashier',pw:'Cashier@123',name:'Tharindu Fernando',role:'Cashier',email:'cashier@medicare.lk',phone:'0759876543',active:true,last:ds(D(-1))+' 08:05'}];
+const CATS=[['Tablets','Solid oral dosage forms'],['Capsules','Hard and soft gelatin capsules'],['Syrups','Oral liquid preparations'],['Injections','Parenteral preparations'],['Creams','Topical creams and ointments'],['Medical Supplies','Consumables and devices']].map(([name,desc],i)=>({id:i+1,name,desc}));
+const SUPS=[['State Pharmaceuticals Corporation','Ruwan Jayasinghe','0112320356','orders@spc.lk','Colombo 01'],['Hemas Pharmaceuticals (Pvt) Ltd','Dilani Wickrama','0114731731','sales@hemaspharma.lk','Colombo 03'],['Emerchemie NB (Ceylon) Ltd','Asanka Rathnayake','0112555666','info@emerchemie.lk','Kandy'],['Cliniqon Distributors','Sanduni Herath','0812233445','cliniqon@distrib.lk','Kandy'],['MediSupply Lanka (Pvt) Ltd','Kasun Bandara','0773344556','hello@medisupply.lk','Nugegoda']].map(([name,contact,phone,email,addr],i)=>({id:i+1,code:'SUP-00'+(i+1),name,contact,phone,email,addr,active:true}));
+const CUSTS=[['Amaya Gunawardena','0771122334','amaya.g@gmail.com','Dehiwala'],['Sunil Rajapaksha','0712233445','','Mount Lavinia'],['Fathima Rizwan','0763344556','fathima.r@yahoo.com','Wellawatte'],['Pradeep Kumara','0724455667','','Nugegoda'],['Ishara Madushani','0785566778','ishara.m@gmail.com','Maharagama'],['Rohan de Alwis','0706677889','','Colombo 05']].map(([name,phone,email,addr],i)=>({id:i+1,code:'CUS-000'+(i+1),name,phone,email,addr}));
+const MEDS=[['Panadol 500mg','Paracetamol',1,'GSK',3.2,5,200],['Amoxil 500mg','Amoxicillin',2,'GSK',18.5,25,100],['Augmentin 625mg','Amoxicillin + Clavulanate',1,'GSK',92,120,60],['Losartan 50mg','Losartan Potassium',1,'Cipla',11,16,150],['Glucophage 500mg','Metformin',1,'Merck',6.5,9.5,200],['Lipitor 20mg','Atorvastatin',1,'Pfizer',38,52,80],['Losec 20mg','Omeprazole',2,'AstraZeneca',21,30,100],['Zyrtec 10mg','Cetirizine',1,'UCB',9,14,100],['Ventolin Syrup 100ml','Salbutamol',3,'GSK',310,420,20],['Piriton Syrup 60ml','Chlorpheniramine',3,'GSK',185,250,25],['Benadryl Cough 100ml','Diphenhydramine',3,'Johnson & Johnson',540,690,15],['Mixtard 30 10ml','Human Insulin',4,'Novo Nordisk',1450,1850,10],['Ceftriaxone 1g','Ceftriaxone Sodium',4,'SPMC',260,350,20],['Betnovate Cream 15g','Betamethasone Valerate',5,'GSK',330,440,20],['Fucidin Cream 15g','Fusidic Acid',5,'LEO Pharma',720,950,15],['Surgical Gloves (100)','Latex Examination Gloves',6,'Dipped Products',1350,1800,10],['Face Mask 3-Ply (50)','Surgical Face Mask',6,'MediGuard',480,690,20],['Digital Thermometer','Clinical Thermometer',6,'Omron',950,1350,5],['Celin 500mg','Ascorbic Acid',1,'GSK',4,6.5,150],['Jeevanee ORS','Oral Rehydration Salts',6,'SPMC',22,35,50]]
+ .map(([name,generic,cat,mfr,pp,sp,reorder],i)=>({id:i+1,code:'MED-'+p2(0)+p2(i+1),name,generic,cat,mfr,pp,sp,reorder,status:'Active',desc:''}));
+const BATCHES=[[1,'PN-2501',2,3.2,5,120,-400,40],[1,'PN-2611',2,3.3,5,900,-120,610],[2,'AM-2502',1,18.5,25,260,-300,280],[3,'AU-2504',2,92,120,45,-250,300],[4,'LO-2410',3,11,16,80,-700,-10],[4,'LO-2603',3,11.2,16,340,-150,520],[5,'GL-2509',1,6.5,9.5,520,-200,450],[6,'LI-2508',4,38,52,60,-260,75],[7,'LS-2511',2,21,30,210,-150,400],[8,'ZY-2412',4,9,14,35,-600,-25],[8,'ZY-2606',4,9.2,14,180,-100,560],[9,'VE-2507',2,310,420,14,-280,150],[10,'PI-2510',2,185,250,48,-180,60],[11,'BE-2601',5,540,690,30,-120,420],[12,'MX-2602',3,1450,1850,6,-90,200],[13,'CE-2505',1,260,350,55,-220,330],[14,'BT-2409',2,330,440,12,-650,-5],[14,'BT-2604',2,335,440,40,-90,700],[15,'FU-2603',4,720,950,25,-100,640],[16,'GV-2601',5,1350,1800,18,-150,900],[17,'FM-2602',5,480,690,65,-120,1000],[18,'DT-2511',5,950,1350,4,-200,1500],[19,'CL-2508',2,4,6.5,380,-230,85],[20,'OR-2601',1,22,35,240,-120,600]]
+ .map(([med,bn,sup,pp,sp,qty,m,e],i)=>({id:i+1,med,bn,sup,pp,sp,qty,mfg:D(m),exp:D(e)}));
+
+// historical sales (stock above already reflects them)
+const SALES=[];
+for(let d=180;d>=0;d--){
+  const n=d===0?4:3+Math.floor(rnd()*6);
+  for(let i=1;i<=n;i++){
+    const t=d===0?new Date(Date.now()-(n-i+1)*20*60000):new Date(D(-d).getTime()+(480+i*75+Math.floor(rnd()*60))*60000);
+    const day=new Date(t);day.setHours(0,0,0,0);
+    const ok=BATCHES.filter(b=>b.exp>day&&b.mfg<day);const lines=[];
+    for(let l=1+Math.floor(rnd()*3);l>0;l--){const b=ok[Math.floor(rnd()*ok.length)];if(!b||lines.some(x=>x.batch===b.id))continue;const q=1+Math.floor(rnd()*4);lines.push({med:b.med,batch:b.id,qty:q,price:b.sp,cost:b.pp})}
+    if(!lines.length)continue;
+    const sub=r2(lines.reduce((a,x)=>a+x.qty*x.price,0)),dp=rnd()<1/7?5:0,da=r2(sub*dp/100),tot=r2(sub-da);
+    const r=rnd(),method=r<.4?'Card':r<.6?'Mobile wallet':'Cash';
+    SALES.push({id:SALES.length+1,inv:`INV-${ds(day).replace(/-/g,'')}-${p2(0)}${p2(i)}`,date:t,cust:rnd()<1/3?1+Math.floor(rnd()*6):null,user:3,lines,sub,dp,da,tot,method,tend:method==='Cash'?Math.ceil(tot/100)*100:tot,ref:method==='Cash'?'':'TXN'+String(SALES.length+1).padStart(6,'0')});
+  }
+}
+const PURS=SUPS.map((s,i)=>{const lines=BATCHES.filter(b=>b.sup===s.id).map(b=>({med:b.med,bn:b.bn,mfg:b.mfg,exp:b.exp,qty:b.qty+100,cost:b.pp,sell:b.sp}));return {id:i+1,no:`PO-${ds(D(-30)).replace(/-/g,'')}-00${i+1}`,sup:s.id,inv:`INV-${s.code}-${1001+i}`,date:D(-30),status:'Received',lines}});
+PURS.push({id:6,no:`PO-${ds(T).replace(/-/g,'')}-901`,sup:2,inv:'HPL-77810',date:T,status:'Pending',notes:'Restock of fast-moving items',lines:[{med:3,bn:'AU-2612',mfg:D(-30),exp:D(720),qty:100,cost:92,sell:120},{med:9,bn:'VE-2612',mfg:D(-30),exp:D(690),qty:40,cost:310,sell:420}]});
+const AUDIT=[{t:new Date(Date.now()-3600e3),u:'admin',a:'Seed',e:'Database',d:'Sample data loaded'}];
+
+// ---------- domain helpers ----------
+const med=id=>MEDS.find(m=>m.id===+id), sup=id=>SUPS.find(s=>s.id===+id), cat=id=>CATS.find(c=>c.id===+id), cust=id=>CUSTS.find(c=>c.id===+id);
+const sellable=m=>BATCHES.filter(b=>b.med===m.id&&b.exp>T).reduce((a,b)=>a+b.qty,0);
+const expiredQty=m=>BATCHES.filter(b=>b.med===m.id&&b.exp<=T).reduce((a,b)=>a+b.qty,0);
+const nextExp=m=>BATCHES.filter(b=>b.med===m.id&&b.exp>T&&b.qty>0).sort((a,b)=>a.exp-b.exp)[0]?.exp;
+const days=d=>Math.round((d-T)/864e5);
+const bStatus=b=>b.exp<=T?'Expired':days(b.exp)<=S.set.expiryDays?'Expiring soon':'Valid';
+const stockStatus=m=>{const s=sellable(m);return m.status!=='Active'?'Inactive':s===0?'Out of stock':s<=m.reorder?'Low stock':'In stock'};
+const badge=t=>{const c={Expired:'err','Out of stock':'err',Inactive:'err',Cancelled:'err','Expiring soon':'warn','Low stock':'warn',Pending:'warn',Valid:'ok','In stock':'ok',Active:'ok',Received:'ok',Completed:'ok',OK:'ok'}[t]||'info';return `<span class="b ${c}">${esc(t)}</span>`};
+const PERM={Administrator:['dashboard','pos','medicines','inventory','categories','suppliers','purchases','customers','reports','users','settings'],Pharmacist:['dashboard','medicines','inventory','categories','suppliers','purchases','reports'],Cashier:['dashboard','pos','customers']};
+const can=p=>S.user&&PERM[S.user.role].includes(p);
+const maxDisc=()=>S.user.role==='Administrator'?100:S.user.role==='Pharmacist'?S.set.maxPharm:S.set.maxCashier;
+const audit=(a,e,d)=>AUDIT.unshift({t:new Date(),u:S.user?.u||'system',a,e,d});
+const fefo=(m,qty,res)=>{let left=qty;const out=[];for(const b of BATCHES.filter(b=>b.med===m.id&&b.exp>T&&b.qty>0).sort((a,b)=>a.exp-b.exp||a.id-b.id)){const free=b.qty-(res[b.id]||0);if(free<=0)continue;const t=Math.min(free,left);out.push({b,q:t});left-=t;if(!left)break}
+  if(left>0){const av=qty-left;throw new Error(av?`Insufficient stock: only ${av} unit(s) of unexpired stock are available.`:'Insufficient stock: there is no unexpired stock available for this medicine.')}return out};
+const phoneOk=v=>/^(\+94|0)\d{9}$/.test(String(v).replace(/[\s-]/g,''));
+const emailOk=v=>!v||/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
+
+// ---------- UI helpers ----------
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const modal=html=>{$('#mbody').innerHTML=html;$('#modal').classList.add('on')};
+const closeModal=()=>$('#modal').classList.remove('on');
+let pending=null;
+const ask=(msg,fn,yes='Yes')=>{pending=fn;modal(`<h3 style="margin-top:0">Please confirm</h3><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-a="close">Cancel</button><button class="btn" data-a="yes">${esc(yes)}</button></div>`)};
+const warn=msg=>modal(`<h3 style="margin-top:0;color:var(--warn)"><i class="mdi mdi-alert"></i> Please check</h3><p>${esc(msg)}</p><div class="row" style="justify-content:flex-end"><button class="btn" data-a="close">OK</button></div>`);
+const F=(k,label,o={})=>{const v=S.form?.[k]??'',e=S.err[k];const t=o.type||'text';let ctl;
+  if(t==='select')ctl=`<select id="f-${k}" data-f="${k}" ${o.dis?'disabled':''}>${o.opts.map(([val,l])=>`<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  else if(t==='area')ctl=`<textarea id="f-${k}" data-f="${k}">${esc(v)}</textarea>`;
+  else if(t==='check')return `<label class="chk"><input type="checkbox" id="f-${k}" data-f="${k}" ${v?'checked':''}> ${esc(label)}</label>`;
+  else ctl=`<input id="f-${k}" data-f="${k}" type="${t}" value="${esc(v)}" ${o.step?`step="${o.step}"`:''} ${o.dis?'disabled':''} ${t==='number'?'inputmode="decimal"':''}>`;
+  return `<label class="fld ${e?'bad':''}"><span>${esc(label)}</span>${ctl}${e?`<em>${esc(e)}</em>`:o.help?`<small class="mut">${esc(o.help)}</small>`:''}</label>`};
+const tbl=(cols,rows,o={})=>`<div class="scroll"><table class="${o.stack===false?'':'stack'}"><thead><tr>${cols.map(c=>`<th class="${c.n?'n':''}">${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr ${o.click?`data-a="${o.click}" data-id="${r.id}"`:''} class="${o.sel!=null&&r.id===o.sel?'sel':''}">${cols.map(c=>`<td class="${c.n?'n':''}">${c.f?c.f(r):esc(r[c.k])}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="mut">No records found.</td></tr>`}</tbody></table></div>`;
+const kpi=(icon,title,val,cap,col)=>`<div class="card kpi"><div class="k" style="background:var(--${col}l,var(--soft));color:var(--${col})"><i class="mdi mdi-${icon}"></i></div><div><div class="mut small">${esc(title)}</div><b>${esc(val)}</b>${cap?`<div class="small" style="color:var(--${col})">${esc(cap)}</div>`:''}</div></div>`;
+const errBox=()=>S.err._?`<div class="errbox">${esc(S.err._)}</div>`:'';
+const q=k=>S.q[k]||'';
+const match=(s,...f)=>!s||f.some(x=>String(x??'').toLowerCase().includes(s.toLowerCase()));
+
+// ---------- charts ----------
+const barChart=(el,pts)=>{const w=el.clientWidth||600,h=240,pl=44,pb=26,mx=Math.max(1,...pts.map(p=>p.v))*1.1,bw=(w-pl)/pts.length;
+  const ticks=[0,.25,.5,.75,1].map(f=>mx*f);const kf=v=>v>=1000?(v/1000).toFixed(1).replace('.0','')+'k':Math.round(v);
+  el.innerHTML=`<svg class="chart" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${ticks.map(t=>{const y=h-pb-(t/mx)*(h-pb-10);return `<line x1="${pl}" x2="${w}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mut)">${kf(t)}</text>`}).join('')}
+  ${pts.map((p,i)=>{const bh=(p.v/mx)*(h-pb-10),x=pl+i*bw+bw*.2;return `<rect x="${x}" y="${h-pb-bh}" width="${bw*.6}" height="${bh}" rx="3" fill="#2D7DD2"><title>${p.l}: ${money(p.v)}</title></rect>${(i%Math.ceil(pts.length/(w/52))===0)?`<text x="${x+bw*.3}" y="${h-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${p.l}</text>`:''}`}).join('')}</svg>`};
+const lineChart=(el,pts)=>{const w=el.clientWidth||600,h=230,pl=44,pb=26,mx=Math.max(1,...pts.map(p=>p.v))*1.12,sx=(w-pl-16)/(pts.length-1);
+  const X=i=>pl+8+i*sx,Y=v=>h-pb-(v/mx)*(h-pb-12);const path=pts.map((p,i)=>`${i?'L':'M'}${X(i)},${Y(p.v)}`).join('');const kf=v=>v>=1000?(v/1000).toFixed(0)+'k':Math.round(v);
+  el.innerHTML=`<svg class="chart" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${[0,.5,1].map(f=>`<line x1="${pl}" x2="${w}" y1="${Y(mx*f)}" y2="${Y(mx*f)}" stroke="var(--line)"/><text x="${pl-6}" y="${Y(mx*f)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${kf(mx*f)}</text>`).join('')}
+  <path d="${path}L${X(pts.length-1)},${h-pb}L${X(0)},${h-pb}Z" fill="#2D7DD2" opacity=".15"/><path d="${path}" fill="none" stroke="#173B69" stroke-width="3"/>
+  ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.v)}" r="4.5" fill="#fff" stroke="#173B69" stroke-width="2"><title>${p.l}: ${money(p.v)}</title></circle>${(i%Math.ceil(pts.length/(w/58))===0)?`<text x="${X(i)}" y="${h-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${p.l}</text>`:''}`).join('')}</svg>`};
+const donut=parts=>{const tot=parts.reduce((a,p)=>a+p.v,0)||1;let a0=-Math.PI/2;const R=62,r=40,c=75;
+  const seg=parts.map(p=>{const a1=a0+p.v/tot*Math.PI*2-1e-4,lg=a1-a0>Math.PI?1:0,P=(rr,a)=>`${c+rr*Math.cos(a)},${c+rr*Math.sin(a)}`;const d=`M${P(R,a0)}A${R},${R} 0 ${lg} 1 ${P(R,a1)}L${P(r,a1)}A${r},${r} 0 ${lg} 0 ${P(r,a0)}Z`;a0=a1+1e-4;return p.v?`<path d="${d}" fill="${p.c}"/>`:''}).join('');
+  return `<div class="donut"><svg width="150" height="150" viewBox="0 0 150 150">${seg}<text x="75" y="72" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${tot}</text><text x="75" y="92" text-anchor="middle" font-size="11" fill="var(--mut)">medicines</text></svg><div class="legend">${parts.map(p=>`<div><i style="background:${p.c}"></i>${esc(p.l)}: <b>${p.v}</b></div>`).join('')}</div></div>`};
+let charts=[];const ro=new ResizeObserver(()=>charts.forEach(f=>f()));
+
+// ---------- pages ----------
+const P={};
+P.dashboard={t:'Dashboard',s:()=>`Welcome back, ${S.user.name}. Here is today's overview.`,r(){
+  const active=MEDS.filter(m=>m.status==='Active');const todays=SALES.filter(s=>s.date>=T);const ms=new Date(T.getFullYear(),T.getMonth(),1);
+  const low=active.filter(m=>sellable(m)<=m.reorder).sort((a,b)=>sellable(a)-sellable(b));const alerts=BATCHES.filter(b=>b.qty>0&&b.exp<=D(S.set.expiryDays)).sort((a,b)=>a.exp-b.exp);
+  const exp=alerts.filter(b=>b.exp<=T).length;const last7=SALES.filter(s=>s.date>=D(-6)).reduce((a,s)=>a+s.tot,0);
+  const inS=active.filter(m=>sellable(m)>m.reorder).length,lowS=active.filter(m=>{const s=sellable(m);return s>0&&s<=m.reorder}).length,out=active.filter(m=>sellable(m)===0).length;
+  const units=active.reduce((a,m)=>a+sellable(m),0),retail=BATCHES.filter(b=>b.exp>T).reduce((a,b)=>a+b.qty*b.sp,0);
+  return `<div class="kpis">${kpi('cash-multiple',"Today's sales",money(todays.reduce((a,s)=>a+s.tot,0)),`${todays.length} transactions today`,'ok')}${kpi('chart-line','Revenue this month',money(SALES.filter(s=>s.date>=ms).reduce((a,s)=>a+s.tot,0)),'Last 7 days: '+money(last7),'blue')}${kpi('alert-circle','Low-stock medicines',low.length,'At or below reorder level','warn')}${kpi('calendar-alert','Expiring / expired batches',alerts.length-exp,`${exp} batch(es) already expired`,'err')}${kpi('pill','Medicines',active.length,'Active products','navy')}${kpi('shape','Categories',CATS.length,'','navy')}${kpi('truck-delivery','Suppliers',SUPS.filter(s=>s.active).length,'','navy')}${kpi('account-group','Customers',CUSTS.length,'','navy')}</div>
+  <div class="g3"><div class="card"><h3>Daily sales - last 14 days</h3><div id="c1"></div></div><div class="card"><h3>Stock summary</h3>${donut([{l:'In stock',v:inS,c:'#2E9E5B'},{l:'Low stock',v:lowS,c:'#E07F00'},{l:'Out of stock',v:out,c:'#D64545'}])}<div class="two" style="margin-top:12px"><div><div class="mut small">Units in stock</div><b>${units.toLocaleString()}</b></div><div><div class="mut small">Stock value (retail)</div><b>${money(retail)}</b></div></div></div></div>
+  <div class="card" style="margin-top:18px"><h3>Monthly revenue - last 12 months</h3><div id="c2"></div></div>
+  <div class="g3" style="margin-top:18px"><div class="card"><h3>Recent transactions</h3>${tbl([{h:'Invoice',k:'inv'},{h:'Date / time',f:s=>dts(s.date)},{h:'Customer',f:s=>esc(cust(s.cust)?.name||'Walk-in')},{h:'Payment',k:'method'},{h:'Total',n:1,f:s=>fmt(s.tot)}],SALES.slice(-10).reverse())}</div>
+  <div class="stack-y">${S.set.lowAlerts?`<div class="card"><h3><i class="mdi mdi-alert-circle" style="color:var(--warn)"></i> Low-stock alerts</h3>${low.slice(0,6).map(m=>`<div class="li"><div><b>${esc(m.name)}</b><div class="mut small">Stock ${sellable(m)} / reorder at ${m.reorder}</div></div>${badge(stockStatus(m))}</div>`).join('')||'<div class="mut">All medicines are above their reorder level.</div>'}</div>`:''}
+  <div class="card"><h3><i class="mdi mdi-calendar-alert" style="color:var(--err)"></i> Expiry notifications (${S.set.expiryDays} days)</h3>${alerts.slice(0,6).map(b=>`<div class="li"><div><b>${esc(med(b.med).name)}</b><div class="mut small">Batch ${esc(b.bn)} · Qty ${b.qty} · Exp ${ds(b.exp)}</div></div>${badge(bStatus(b))}</div>`).join('')||'<div class="mut">No batches are close to expiry.</div>'}</div></div></div>`},
+ after(){const daily=[...Array(14)].map((_,i)=>{const d=D(i-13),e=D(i-12);return {l:d.toLocaleDateString('en-GB',{day:'2-digit',month:'short'}),v:SALES.filter(s=>s.date>=d&&s.date<e).reduce((a,s)=>a+s.tot,0)}});
+  const monthly=[...Array(12)].map((_,i)=>{const d=new Date(T.getFullYear(),T.getMonth()-11+i,1),e=new Date(d.getFullYear(),d.getMonth()+1,1);return {l:d.toLocaleDateString('en-GB',{month:'short',year:'2-digit'}),v:SALES.filter(s=>s.date>=d&&s.date<e).reduce((a,s)=>a+s.tot,0)}});
+  const c1=$('#c1'),c2=$('#c2');charts=[()=>barChart(c1,daily),()=>lineChart(c2,monthly)];charts.forEach(f=>f());ro.observe(c1);ro.observe(c2)}};
+
+P.pos={t:'Point of Sale',s:()=>'Search medicines, build the cart and complete the sale',r(){const p=S.pos;
+  const res=MEDS.filter(m=>m.status==='Active'&&sellable(m)>0&&match(p.q,m.name,m.generic,m.code)).slice(0,50);const m=med(p.med);
+  const opts=m?BATCHES.filter(b=>b.med===m.id&&b.exp>T&&b.qty>0).sort((a,b)=>a.exp-b.exp):[];
+  const sub=r2(p.cart.reduce((a,c)=>a+r2(c.price*c.qty),0)),max=maxDisc(),dOk=p.disc>=0&&p.disc<=max,da=dOk?r2(sub*p.disc/100):0,tot=r2(sub-da),tend=+p.tend||0;
+  return `<div class="g2 pos"><div class="stack-y">
+  <div class="card"><input class="in" id="posq" data-q="posq" placeholder="Search medicine by name, generic name or ID" value="${esc(p.q)}"></div>
+  <div class="card"><h3>Available medicines (${res.length}) - only unexpired stock is shown</h3>${tbl([{h:'Medicine',f:x=>`<b>${esc(x.name)}</b>`},{h:'Generic',k:'generic'},{h:'In stock',n:1,f:x=>sellable(x)},{h:'Price',n:1,f:x=>fmt(x.sp)},{h:'Next expiry',f:x=>ds(nextExp(x))}],res,{click:'posSel',sel:p.med})}</div>
+  <div class="card"><div class="mut small">Selected</div><b>${m?esc(m.name+' ('+m.code+')'):'Select a medicine from the list'}</b>
+   <div class="row" style="margin-top:10px;align-items:flex-end"><label class="fld" style="flex:1 1 260px;margin:0"><span>Batch</span><select id="posb" ${m?'':'disabled'}><option value="0">Automatic - earliest expiry first (FEFO)</option>${opts.map(b=>`<option value="${b.id}" ${p.batch===b.id?'selected':''}>${esc(b.bn)} · exp ${ds(b.exp)} · ${b.qty} left · ${fmt(b.sp)}</option>`).join('')}</select></label>
+   <label class="fld" style="width:90px;margin:0"><span>Qty</span><input id="posqty" type="number" min="1" step="1" value="${p.qty}" ${m?'':'disabled'}></label><button class="btn" data-a="addCart" ${m?'':'disabled'} style="min-height:44px"><i class="mdi mdi-cart-plus"></i> Add to cart</button></div></div></div>
+  <div class="stack-y"><div class="card"><div class="row sp"><h3 style="margin:0"><i class="mdi mdi-cart" style="color:var(--blue)"></i> Cart (${p.cart.reduce((a,c)=>a+c.qty,0)} items)</h3>${p.cart.length?'<button class="btn ghost" data-a="clearCart">Clear</button>':''}</div>
+   ${p.cart.length?p.cart.map((c,i)=>`<div class="li"><div style="flex:1"><b>${esc(med(c.med).name)}</b><div class="mut small">${esc(c.bn)} · exp ${ds(c.exp)} · ${fmt(c.price)}</div></div><div class="qty"><button class="ib" data-a="qty" data-i="${i}" data-d="-1" title="Decrease"><i class="mdi mdi-minus"></i></button><span>${c.qty}</span><button class="ib" data-a="qty" data-i="${i}" data-d="1" title="Increase"><i class="mdi mdi-plus"></i></button></div><b style="width:84px;text-align:right">${fmt(r2(c.price*c.qty))}</b><button class="ib red" data-a="rmCart" data-i="${i}" title="Remove"><i class="mdi mdi-trash-can-outline"></i></button></div>`).join(''):'<div class="mut" style="text-align:center;padding:28px 0"><i class="mdi mdi-cart-outline" style="font-size:40px"></i><br>The cart is empty</div>'}</div>
+  <div class="card"><div class="two"><label class="fld"><span>Customer (blank = walk-in)</span><select id="posc"><option value="">Walk-in customer</option>${CUSTS.map(c=>`<option value="${c.id}" ${String(p.cust)===String(c.id)?'selected':''}>${esc(c.name+' - '+c.phone)}</option>`).join('')}</select></label>
+   <label class="fld"><span>Payment method</span><select id="posm">${['Cash','Card','Bank transfer','Mobile wallet'].map(x=>`<option ${p.method===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+   <div class="two"><label class="fld ${dOk?'':'bad'}"><span>Discount % (max ${max}%)</span><input id="posd" type="number" min="0" step="0.5" value="${p.disc}">${dOk?'':`<em>Discount must be between 0 and ${max}% for your role.</em>`}</label>
+   ${p.method==='Cash'?`<label class="fld"><span>Cash received</span><input id="post" type="number" min="0" step="0.01" value="${esc(p.tend)}" placeholder="${fmt(tot)}"></label>`:`<label class="fld"><span>Approval code / reference</span><input id="posr" value="${esc(p.ref)}"></label>`}</div>
+   <div class="tot"><div class="row"><span class="mut">Sub total</span><span>${money(sub)}</span></div><div class="row"><span class="mut">Discount</span><span style="color:var(--err)">- ${money(da)}</span></div><div class="row" style="margin-top:4px"><b style="color:var(--navy)">TOTAL</b><span class="big">${money(tot)}</span></div>${p.method==='Cash'?`<div class="row"><span class="mut">Change</span><b style="color:var(--ok)">${money(tend>=tot?tend-tot:0)}</b></div>`:''}</div>
+   <button class="btn ok wide" data-a="checkout" ${p.cart.length?'':'disabled'} style="min-height:52px;font-size:16px"><i class="mdi mdi-check-circle"></i> COMPLETE SALE</button></div></div></div>`}};
+
+const crud=(key,o)=>({t:o.t,s:()=>o.s,r(){const rows=o.rows().filter(r=>match(q(key),...o.search(r)));const sel=o.get(S.sel);
+  return `${o.top?o.top():''}<div class="g2"><div class="stack-y"><div class="card"><div class="filters">${`<input class="in" id="q-${key}" data-q="${key}" placeholder="${esc(o.ph)}" value="${esc(q(key))}">`}${o.filters?o.filters():''}</div>
+  <div class="row sp" style="margin-bottom:8px"><h3 style="margin:0">${rows.length} ${o.noun}</h3>${o.canAdd===false?'':`<button class="btn" data-a="new"><i class="mdi mdi-plus"></i> New</button>`}</div>${tbl(o.cols,rows,{click:'sel',sel:S.sel})}</div>${sel&&o.below?o.below(sel):''}</div>
+  <div class="card"><h3>${S.form?.id?'Edit '+o.one:'Add new '+o.one}</h3>${errBox()}${o.form()}<div class="row" style="justify-content:flex-end;margin-top:6px">${S.form?.id&&o.del?'<button class="btn err" data-a="del"><i class="mdi mdi-trash-can-outline"></i> Delete</button>':''}${o.extra?o.extra():''}<button class="btn ghost" data-a="new">Clear</button><button class="btn" data-a="save"><i class="mdi mdi-content-save"></i> Save</button></div>${o.foot?`<p class="mut small">${o.foot}</p>`:''}</div></div>`},o});
+
+P.medicines=crud('medicines',{t:'Medicine Management',s:'Add, update, search and filter the medicine catalogue',noun:'medicines',one:'medicine',ph:'Search by name, generic name or medicine ID',
+ rows:()=>MEDS.filter(m=>(!S.q.mcat||m.cat===+S.q.mcat)&&(!S.q.mmfr||m.mfr===S.q.mmfr)&&(!S.q.mst||m.status===S.q.mst)),search:m=>[m.name,m.generic,m.code],get:id=>med(id),
+ filters:()=>`<select class="in" id="q-mcat" data-q="mcat"><option value="">All categories</option>${CATS.map(c=>`<option value="${c.id}" ${S.q.mcat==c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select><select class="in" id="q-mmfr" data-q="mmfr"><option value="">All manufacturers</option>${[...new Set(MEDS.map(m=>m.mfr))].sort().map(x=>`<option ${S.q.mmfr===x?'selected':''}>${esc(x)}</option>`).join('')}</select><select class="in" id="q-mst" data-q="mst"><option value="">All statuses</option>${['Active','Inactive'].map(x=>`<option ${S.q.mst===x?'selected':''}>${x}</option>`).join('')}</select>`,
+ cols:[{h:'ID',k:'code'},{h:'Medicine',f:m=>`<b>${esc(m.name)}</b>`},{h:'Generic name',k:'generic'},{h:'Category',f:m=>esc(cat(m.cat).name)},{h:'Price',n:1,f:m=>fmt(m.sp)},{h:'Stock',n:1,f:m=>sellable(m)},{h:'Status',f:m=>badge(stockStatus(m))}],
+ below:m=>`<div class="card"><h3>${esc(m.name)} - stock details</h3><div class="kpis" style="margin:0">${kpi('package-variant-closed','Sellable stock',sellable(m),stockStatus(m),'blue')}${kpi('calendar-remove','Expired stock',expiredQty(m),'not sellable','err')}${kpi('calendar-clock','Next expiry (FEFO)',nextExp(m)?ds(nextExp(m)):'-','','navy')}</div></div>`,
+ blank:()=>({code:'MED-'+String(Math.max(...MEDS.map(m=>+m.code.slice(4)||0))+1).padStart(4,'0'),name:'',generic:'',cat:'',mfr:'',desc:'',pp:'',sp:'',reorder:S.set.reorder,status:'Active'}),
+ form:()=>`${F('code','Medicine ID *',{help:'Unique code, e.g. MED-0021'})}${F('name','Medicine name *')}${F('generic','Generic name *')}<div class="two">${F('cat','Category *',{type:'select',opts:[['','Select…'],...CATS.map(c=>[c.id,c.name])]})}${F('mfr','Manufacturer *')}</div><div class="two">${F('pp','Purchase price *',{type:'number',step:'0.01'})}${F('sp','Selling price *',{type:'number',step:'0.01'})}</div><div class="two">${F('reorder','Reorder level *',{type:'number',step:'1'})}${F('status','Status',{type:'select',opts:[['Active','Active'],['Inactive','Inactive']]})}</div>${F('desc','Description',{type:'area'})}`,
+ foot:'Medicines with batches, purchases or sales cannot be deleted - set them to Inactive instead.',
+ validate(f){const e={};f.code=String(f.code).trim().toUpperCase();if(!f.code)e.code='Medicine ID is required.';else if(!/^[A-Z0-9][A-Z0-9-]{2,19}$/.test(f.code))e.code='Use letters, digits and hyphens (3-20 characters).';else if(MEDS.some(m=>m.code===f.code&&m.id!==f.id))e.code=`Medicine ID ${f.code} is already used by another medicine.`;
+  if(!String(f.name).trim())e.name='Medicine name is required.';if(!String(f.generic).trim())e.generic='Generic name is required.';if(!f.cat)e.cat='Select a category.';if(!String(f.mfr).trim())e.mfr='Manufacturer is required.';
+  if(f.pp===''||+f.pp<0)e.pp='Purchase price cannot be negative.';if(f.sp===''||+f.sp<0)e.sp='Selling price cannot be negative.';else if(+f.sp<+f.pp)e.sp='Selling price cannot be lower than the purchase price.';if(f.reorder===''||+f.reorder<0||!Number.isInteger(+f.reorder))e.reorder='Reorder level must be a whole number of 0 or more.';return e},
+ save(f){const v={...f,cat:+f.cat,pp:+f.pp,sp:+f.sp,reorder:+f.reorder};if(f.id)Object.assign(med(f.id),v);else{v.id=Math.max(...MEDS.map(m=>m.id))+1;MEDS.push(v)}return v},
+ del(m){if(BATCHES.some(b=>b.med===m.id)||SALES.some(s=>s.lines.some(l=>l.med===m.id)))throw new Error('This medicine has batches, purchases or sales on record and cannot be deleted. Set its status to Inactive instead.');MEDS.splice(MEDS.indexOf(m),1)}});
+
+P.inventory=crud('inventory',{t:'Inventory & Batches',s:'Batch-level stock, expiry tracking and stock alerts',noun:'batches (FEFO order)',one:'batch',ph:'Search medicine, batch number or supplier',
+ top(){const a=MEDS.filter(m=>m.status==='Active');const al=BATCHES.filter(b=>b.qty>0&&b.exp<=D(S.set.expiryDays));const ex=al.filter(b=>b.exp<=T).length;
+  return `<div class="kpis">${kpi('check-circle','In stock',a.filter(m=>sellable(m)>m.reorder).length,'above reorder level','ok')}${kpi('alert-circle','Low stock',a.filter(m=>{const s=sellable(m);return s>0&&s<=m.reorder}).length,'at or below reorder','warn')}${kpi('package-variant-remove','Out of stock',a.filter(m=>!sellable(m)).length,'no sellable units','err')}${kpi('calendar-alert','Expiring soon',al.length-ex,`within ${S.set.expiryDays} days`,'warn')}${kpi('calendar-remove','Expired',ex,'blocked from sale','err')}</div>`},
+ rows:()=>BATCHES.filter(b=>{const f=S.q.bst||'';const m=med(b.med);return !f||(f==='in'&&b.qty>0&&b.exp>T)||(f==='low'&&sellable(m)<=m.reorder)||(f==='soon'&&b.qty>0&&b.exp>T&&days(b.exp)<=S.set.expiryDays)||(f==='exp'&&b.qty>0&&b.exp<=T)||(f==='out'&&!b.qty)}).sort((a,b)=>a.exp-b.exp),
+ search:b=>[med(b.med).name,med(b.med).code,b.bn,sup(b.sup)?.name],get:id=>BATCHES.find(b=>b.id===+id),
+ filters:()=>`<select class="in" id="q-bst" data-q="bst">${[['','All batches'],['in','In stock (sellable)'],['low','Low-stock medicines'],['soon','Expiring soon'],['exp','Expired (with stock)'],['out','Out of stock']].map(([v,l])=>`<option value="${v}" ${(S.q.bst||'')===v?'selected':''}>${l}</option>`).join('')}</select>`,
+ cols:[{h:'Medicine',f:b=>`<b>${esc(med(b.med).name)}</b>`},{h:'Batch no',k:'bn'},{h:'Supplier',f:b=>esc(sup(b.sup)?.name||'-')},{h:'Qty',n:1,k:'qty'},{h:'Price',n:1,f:b=>fmt(b.sp)},{h:'Expiry',f:b=>ds(b.exp)},{h:'Status',f:b=>badge(bStatus(b))}],
+ blank:()=>({med:'',bn:'',sup:'',pp:'',sp:'',qty:'',mfg:ds(D(-30)),exp:ds(D(730)),reason:''}),
+ toForm:b=>({id:b.id,med:b.med,bn:b.bn,sup:b.sup||'',pp:b.pp,sp:b.sp,qty:b.qty,mfg:ds(b.mfg),exp:ds(b.exp),reason:''}),
+ form:()=>`${F('med','Medicine *',{type:'select',dis:!!S.form?.id,opts:[['','Select…'],...MEDS.filter(m=>m.status==='Active').map(m=>[m.id,m.name+' ('+m.code+')'])]})}${F('bn','Batch number *')}${F('sup','Supplier',{type:'select',opts:[['','(No supplier / opening stock)'],...SUPS.map(s=>[s.id,s.name])]})}<div class="two">${F('pp','Purchase price *',{type:'number',step:'0.01'})}${F('sp','Selling price *',{type:'number',step:'0.01'})}</div>${F('qty','Available quantity *',{type:'number',step:'1',help:'Whole number; stock can never be negative'})}<div class="two">${F('mfg','Manufacturing date *',{type:'date'})}${F('exp','Expiry date *',{type:'date'})}</div>${S.form?.id?F('reason','Reason for stock adjustment',{help:'Required when the quantity changes (audited)'}):''}`,
+ foot:'Stock normally enters through Purchases. Expired batches can never be sold; the POS picks the earliest-expiring batch first (FEFO).',
+ validate(f){const e={};const isNew=!f.id;f.bn=String(f.bn).trim().toUpperCase();if(!f.med)e.med='Select a medicine.';if(!f.bn)e.bn='Batch number is required.';else if(BATCHES.some(b=>b.med===+f.med&&b.bn===f.bn&&b.id!==f.id))e.bn='This batch number already exists for the selected medicine.';
+  if(f.pp===''||+f.pp<0)e.pp='Purchase price cannot be negative.';if(f.sp===''||+f.sp<0)e.sp='Selling price cannot be negative.';else if(+f.sp<+f.pp)e.sp='Selling price cannot be lower than the purchase price.';
+  if(f.qty===''||!Number.isInteger(+f.qty))e.qty='Quantity must be a whole number.';else if(+f.qty<0)e.qty='Quantity cannot be negative.';else if(isNew&&+f.qty===0)e.qty='Quantity must be a positive whole number.';
+  if(!f.mfg||pd(f.mfg)>T)e.mfg='Manufacturing date cannot be in the future.';if(!f.exp||pd(f.exp)<=pd(f.mfg))e.exp='Expiry date must be after the manufacturing date.';else if(isNew&&pd(f.exp)<=T)e.exp='Cannot add stock that has already expired.';
+  if(!isNew&&+f.qty!==BATCHES.find(b=>b.id===f.id).qty&&!String(f.reason||'').trim())e.reason='Enter a reason for the stock adjustment.';return e},
+ save(f){const v={med:+f.med,bn:f.bn,sup:f.sup?+f.sup:null,pp:+f.pp,sp:+f.sp,qty:+f.qty,mfg:pd(f.mfg),exp:pd(f.exp)};if(f.id){const b=BATCHES.find(x=>x.id===f.id);if(b.qty!==v.qty)audit('StockAdjust','Batch',`${b.bn}: ${b.qty} -> ${v.qty}. Reason: ${f.reason}`);Object.assign(b,v);return b}v.id=Math.max(...BATCHES.map(b=>b.id))+1;BATCHES.push(v);return v}});
+
+P.categories=crud('categories',{t:'Category Management',s:'Organise medicines into categories',noun:'categories',one:'category',ph:'Search categories',rows:()=>CATS,search:c=>[c.name,c.desc],get:id=>cat(id),
+ cols:[{h:'Category',f:c=>`<b>${esc(c.name)}</b>`},{h:'Description',k:'desc'},{h:'Medicines',n:1,f:c=>MEDS.filter(m=>m.cat===c.id).length}],
+ below:c=>`<div class="card"><h3>Medicines in ${esc(c.name)}</h3>${tbl([{h:'ID',k:'code'},{h:'Medicine',k:'name'},{h:'Manufacturer',k:'mfr'},{h:'Stock',n:1,f:m=>sellable(m)}],MEDS.filter(m=>m.cat===c.id))}</div>`,
+ blank:()=>({name:'',desc:''}),form:()=>`${F('name','Category name *')}${F('desc','Description',{type:'area'})}`,foot:'Categories can be deleted only when no medicines are assigned to them.',
+ validate(f){const e={};if(!String(f.name).trim())e.name='Category name is required.';else if(CATS.some(c=>c.name.toLowerCase()===f.name.trim().toLowerCase()&&c.id!==f.id))e.name='A category with this name already exists.';return e},
+ save(f){if(f.id){Object.assign(cat(f.id),f);return cat(f.id)}const v={...f,id:Math.max(...CATS.map(c=>c.id))+1};CATS.push(v);return v},
+ del(c){if(MEDS.some(m=>m.cat===c.id))throw new Error('This category has medicines assigned to it and cannot be deleted. Move the medicines to another category first.');CATS.splice(CATS.indexOf(c),1)}});
+
+P.suppliers=crud('suppliers',{t:'Supplier Management',s:'Manage suppliers and view their purchase history',noun:'suppliers',one:'supplier',ph:'Search by name, contact, phone or email',rows:()=>SUPS,search:s=>[s.name,s.contact,s.phone,s.email,s.code],get:id=>sup(id),
+ cols:[{h:'ID',k:'code'},{h:'Company',f:s=>`<b>${esc(s.name)}</b>`},{h:'Contact',k:'contact'},{h:'Phone',k:'phone'},{h:'Status',f:s=>badge(s.active?'Active':'Inactive')}],
+ below:s=>{const h=PURS.filter(p=>p.sup===s.id);return `<div class="card"><h3>Purchase history - ${esc(s.name)}</h3>${tbl([{h:'Purchase no',k:'no'},{h:'Date',f:p=>ds(p.date)},{h:'Invoice',k:'inv'},{h:'Status',f:p=>badge(p.status)},{h:'Total',n:1,f:p=>fmt(p.lines.reduce((a,l)=>a+l.qty*l.cost,0))}],h)}</div>`},
+ blank:()=>({name:'',contact:'',phone:'',email:'',addr:'',active:true}),form:()=>`${F('name','Company name *')}${F('contact','Contact person *')}${F('phone','Phone number *',{help:'e.g. 0112345678 or +94771234567'})}${F('email','Email')}${F('addr','Address',{type:'area'})}${F('active','Active supplier',{type:'check'})}`,
+ foot:'Suppliers with purchases or batches cannot be deleted - mark them inactive instead.',
+ validate(f){const e={};if(!String(f.name).trim())e.name='Company name is required.';else if(SUPS.some(s=>s.name.toLowerCase()===f.name.trim().toLowerCase()&&s.id!==f.id))e.name='A supplier with this name already exists.';if(!String(f.contact).trim())e.contact='Contact person is required.';if(!phoneOk(f.phone))e.phone='Enter a valid Sri Lankan phone number (e.g. 0771234567 or +94771234567).';if(!emailOk(f.email))e.email='Enter a valid email address (e.g. name@example.com).';return e},
+ save(f){f.phone=String(f.phone).replace(/[\s-]/g,'');if(f.id){Object.assign(sup(f.id),f);return sup(f.id)}const n=Math.max(...SUPS.map(s=>s.id))+1;const v={...f,id:n,code:'SUP-'+String(n).padStart(3,'0')};SUPS.push(v);return v},
+ del(s){if(PURS.some(p=>p.sup===s.id)||BATCHES.some(b=>b.sup===s.id))throw new Error('This supplier has purchase orders or stock batches on record and cannot be deleted. Mark the supplier as inactive instead.');SUPS.splice(SUPS.indexOf(s),1)}});
+
+P.customers=crud('customers',{t:'Customer Management',s:'Register customers and review purchase history (walk-in sales need no registration)',noun:'customers',one:'customer',ph:'Search by name, phone, email or customer ID',rows:()=>CUSTS,search:c=>[c.name,c.phone,c.email,c.code],get:id=>cust(id),
+ cols:[{h:'ID',k:'code'},{h:'Name',f:c=>`<b>${esc(c.name)}</b>`},{h:'Phone',k:'phone'},{h:'Visits',n:1,f:c=>SALES.filter(s=>s.cust===c.id).length},{h:'Total spent',n:1,f:c=>fmt(SALES.filter(s=>s.cust===c.id).reduce((a,s)=>a+s.tot,0))}],
+ below:c=>`<div class="card"><h3>Purchase history - ${esc(c.name)}</h3><p class="mut small" style="margin-top:-6px">Click a sale to view its receipt.</p>${tbl([{h:'Invoice',k:'inv'},{h:'Date',f:s=>dts(s.date)},{h:'Payment',k:'method'},{h:'Total',n:1,f:s=>fmt(s.tot)}],SALES.filter(s=>s.cust===c.id).slice().reverse().slice(0,25),{click:'receipt'})}</div>`,
+ blank:()=>({name:'',phone:'',email:'',addr:''}),form:()=>`${F('name','Customer name *')}${F('phone','Phone number *',{help:'Used to find the customer at the POS'})}${F('email','Email')}${F('addr','Address',{type:'area'})}`,
+ validate(f){const e={};if(!String(f.name).trim())e.name='Customer name is required.';const ph=String(f.phone).replace(/[\s-]/g,'');if(!phoneOk(ph))e.phone='Enter a valid Sri Lankan phone number (e.g. 0771234567 or +94771234567).';else if(CUSTS.some(c=>c.phone===ph&&c.id!==f.id))e.phone='Another customer is already registered with this phone number.';if(!emailOk(f.email))e.email='Enter a valid email address (e.g. name@example.com).';return e},
+ save(f){f.phone=String(f.phone).replace(/[\s-]/g,'');if(f.id){Object.assign(cust(f.id),f);return cust(f.id)}const n=Math.max(...CUSTS.map(c=>c.id))+1;const v={...f,id:n,code:'CUS-'+String(n).padStart(4,'0')};CUSTS.push(v);return v}});
+
+P.users=crud('users',{t:'User Management',s:'Create accounts, assign roles, activate or deactivate users and reset passwords',noun:'users',one:'user',ph:'Search users by name, username or role',rows:()=>USERS,search:u=>[u.u,u.name,u.role,u.email],get:id=>USERS.find(u=>u.id===+id),
+ cols:[{h:'Username',f:u=>`<b>${esc(u.u)}</b>`},{h:'Full name',k:'name'},{h:'Role',k:'role'},{h:'Last login',f:u=>esc(u.last||'Never')},{h:'Status',f:u=>badge(u.active?'Active':'Inactive')}],
+ toForm:u=>({id:u.id,u:u.u,name:u.name,email:u.email,phone:u.phone,role:u.role,active:u.active,pw:'',pw2:''}),
+ blank:()=>({u:'',name:'',email:'',phone:'',role:'Cashier',active:true,pw:'',pw2:''}),
+ form:()=>`${F('u','Username *',{dis:!!S.form?.id})}${F('name','Full name *')}${F('email','Email')}${F('phone','Phone')}${F('role','Role *',{type:'select',opts:['Administrator','Pharmacist','Cashier'].map(r=>[r,r])})}${F('active','Account active',{type:'check'})}<div class="infobox" style="margin-bottom:12px"><b style="color:var(--ink)">${S.form?.id?'Reset password':'Initial password'}</b><div style="margin-top:8px">${F('pw','Password',{type:'password',help:'Min. 8 characters with upper, lower case and a digit'})}${F('pw2','Confirm password',{type:'password'})}</div>${S.form?.id?'<button class="btn navy" data-a="resetPw">Reset password</button>':''}</div>`,
+ validate(f){const e={};const isNew=!f.id;if(!/^[A-Za-z0-9._]{3,50}$/.test(f.u))e.u='Username must be 3-50 characters: letters, digits, "." or "_".';else if(isNew&&USERS.some(u=>u.u===f.u))e.u='This username is already taken.';if(!String(f.name).trim())e.name='Full name is required.';if(!emailOk(f.email))e.email='Enter a valid email address.';if(f.phone&&!phoneOk(f.phone))e.phone='Enter a valid phone number.';
+  if(isNew){const pe=pwErr(f.pw);if(pe)e.pw=pe;if(f.pw!==f.pw2)e.pw2='Passwords do not match.'}const ex=USERS.find(u=>u.id===f.id);
+  if(ex&&ex.role==='Administrator'&&(f.role!=='Administrator'||!f.active)&&!USERS.some(u=>u.id!==f.id&&u.role==='Administrator'&&u.active))e._='At least one active Administrator account is required.';if(ex&&ex.id===S.user.id&&!f.active)e._='You cannot deactivate your own account.';return e},
+ save(f){if(f.id){const u=USERS.find(x=>x.id===f.id);Object.assign(u,{name:f.name,email:f.email,phone:f.phone,role:f.role,active:!!f.active});return u}const v={id:Math.max(...USERS.map(u=>u.id))+1,u:f.u,pw:f.pw,name:f.name,email:f.email,phone:f.phone,role:f.role,active:!!f.active,last:null};USERS.push(v);return v}});
+const pwErr=p=>!p||p.length<8?'Password must be at least 8 characters long.':!/[A-Z]/.test(p)?'Password must contain an upper-case letter.':!/[a-z]/.test(p)?'Password must contain a lower-case letter.':!/\d/.test(p)?'Password must contain a digit.':null;
+
+P.purchases={t:'Purchase Management',s:()=>'Create purchase orders and receive stock into inventory',r(){const o=S.po;const sel=PURS.find(p=>p.id===S.sel);const tot=o.lines.reduce((a,l)=>a+l.qty*l.cost,0);
+  const list=PURS.filter(p=>(!S.q.pst||p.status===S.q.pst)&&match(q('purchases'),p.no,p.inv,sup(p.sup).name)).slice().reverse();
+  return `<div class="g2 pos"><div class="stack-y"><div class="card"><div class="filters"><input class="in" id="q-purchases" data-q="purchases" placeholder="Search purchase no, invoice or supplier" value="${esc(q('purchases'))}"><select class="in" id="q-pst" data-q="pst"><option value="">All statuses</option>${['Pending','Received','Cancelled'].map(x=>`<option ${S.q.pst===x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <h3>${list.length} purchase orders</h3>${tbl([{h:'Purchase no',f:p=>`<b>${esc(p.no)}</b>`},{h:'Date',f:p=>ds(p.date)},{h:'Supplier',f:p=>esc(sup(p.sup).name)},{h:'Invoice',k:'inv'},{h:'Total',n:1,f:p=>fmt(p.lines.reduce((a,l)=>a+l.qty*l.cost,0))},{h:'Status',f:p=>badge(p.status)}],list,{click:'sel',sel:S.sel})}</div>
+  <div class="card"><div class="row sp"><h3 style="margin:0">${sel?'Items in '+esc(sel.no):'Select a purchase order to see its items'}</h3>${sel&&sel.status==='Pending'?'<div class="row"><button class="btn ghost" data-a="poCancel"><i class="mdi mdi-cancel"></i> Cancel order</button><button class="btn ok" data-a="poReceive"><i class="mdi mdi-truck-check"></i> Receive stock</button></div>':''}</div>
+  ${sel?tbl([{h:'Medicine',f:l=>esc(med(l.med).name)},{h:'Batch',k:'bn'},{h:'Expiry',f:l=>ds(l.exp)},{h:'Qty',n:1,k:'qty'},{h:'Unit cost',n:1,f:l=>fmt(l.cost)},{h:'Line total',n:1,f:l=>fmt(l.qty*l.cost)}],sel.lines):''}</div></div>
+  <div class="card"><h3>New purchase order</h3>${S.err._?`<div class="errbox">${esc(S.err._)}</div>`:''}
+  <label class="fld ${S.err.sup?'bad':''}"><span>Supplier *</span><select id="po-sup" data-po="sup"><option value="">Select…</option>${SUPS.filter(s=>s.active).map(s=>`<option value="${s.id}" ${String(o.sup)===String(s.id)?'selected':''}>${esc(s.name)}</option>`).join('')}</select>${S.err.sup?`<em>${esc(S.err.sup)}</em>`:''}</label>
+  <div class="two"><label class="fld ${S.err.inv?'bad':''}"><span>Supplier invoice no *</span><input id="po-inv" data-po="inv" value="${esc(o.inv)}">${S.err.inv?`<em>${esc(S.err.inv)}</em>`:''}</label><label class="fld"><span>Purchase date *</span><input id="po-date" type="date" data-po="date" value="${o.date}"></label></div>
+  <div style="background:var(--bg);border-radius:10px;padding:12px;margin-bottom:12px"><b>Add item</b>${S.err.line?`<div class="errbox" style="margin-top:8px">${esc(S.err.line)}</div>`:''}
+  <label class="fld" style="margin-top:8px"><span>Medicine *</span><select id="po-med" data-po="med"><option value="">Select…</option>${MEDS.filter(m=>m.status==='Active').map(m=>`<option value="${m.id}" ${String(o.med)===String(m.id)?'selected':''}>${esc(m.name+' ('+m.code+')')}</option>`).join('')}</select></label>
+  <div class="two"><label class="fld"><span>Batch number *</span><input id="po-bn" data-po="bn" value="${esc(o.bn)}"></label><label class="fld"><span>Quantity *</span><input id="po-qty" type="number" step="1" min="1" data-po="qty" value="${o.qty}"></label></div>
+  <div class="two"><label class="fld"><span>Mfg date *</span><input id="po-mfg" type="date" data-po="mfg" value="${o.mfg}"></label><label class="fld"><span>Expiry date *</span><input id="po-exp" type="date" data-po="exp" value="${o.exp}"></label></div>
+  <div class="two"><label class="fld"><span>Unit cost *</span><input id="po-cost" type="number" step="0.01" data-po="cost" value="${o.cost}"></label><label class="fld"><span>Selling price *</span><input id="po-sell" type="number" step="0.01" data-po="sell" value="${o.sell}"></label></div>
+  <button class="btn navy wide" data-a="poAdd"><i class="mdi mdi-playlist-plus"></i> Add to order</button></div>
+  <b>Order items (${o.lines.length})</b>${o.lines.map((l,i)=>`<div class="li"><div><b>${esc(med(l.med).name)}</b><div class="mut small">${esc(l.bn)} · exp ${l.exp} · ${l.qty} × ${fmt(l.cost)}</div></div><div class="row"><b>${fmt(l.qty*l.cost)}</b><button class="ib red" data-a="poRm" data-i="${i}" title="Remove"><i class="mdi mdi-close"></i></button></div></div>`).join('')||'<div class="mut small">No items yet - add medicines above.</div>'}
+  <div class="tot"><div class="row"><span class="mut">Order total (${o.lines.reduce((a,l)=>a+l.qty,0)} units)</span><span class="big" style="font-size:20px">${money(tot)}</span></div></div>
+  <label class="chk"><input type="checkbox" id="po-now" data-po="now" ${o.now?'checked':''}> Stock delivered - receive into inventory now</label>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-a="poClear">Clear</button><button class="btn" data-a="poSave" ${o.lines.length?'':'disabled'}><i class="mdi mdi-content-save"></i> Save purchase</button></div></div></div>`}};
+
+const REPORTS=[['daily','Daily Sales Report','All sales on the selected day','calendar-today','s','one'],['weekly','Weekly Sales Report','7 days ending on the selected day','calendar-week','s','one'],['monthly','Monthly Sales Report','Calendar month of the selected day','calendar-month','s','one'],['custom','Sales Report (Custom Range)','Sales for any date range','calendar-range','s','range'],['revenue','Revenue Report','Daily revenue, discounts, cost and profit','chart-line','s','range'],['pl','Profit & Loss Summary','Profit and loss for a period','scale-balance','s','range'],['inventory','Medicine Inventory Report','Current stock of every active medicine','package-variant-closed','i','none'],['low','Low Stock Report','Medicines at or below reorder level','alert-circle','i','none'],['expired','Expired Medicine Report','Expired batches that still hold stock','calendar-remove','i','none'],['soon','Expiring Soon Report','Batches expiring within the alert period','calendar-alert','i','none'],['purchases','Purchase Report','Purchase orders in a date range','clipboard-list','i','range'],['suppliers','Supplier Report','Suppliers with orders and received value','truck-delivery','i','range'],['audit','Audit Log','User activity and system changes','history','a','range']];
+const buildReport=(k,from,to)=>{const f=pd(from),t=new Date(pd(to).getTime()+864e5);const R=(cols,rows,tot=[])=>({cols,rows,tot});
+  if(['daily','weekly','monthly','custom'].includes(k)){const rs=SALES.filter(s=>s.date>=f&&s.date<t);return R(['Invoice No','Date & Time','Customer','Items','Payment','Sub Total','Discount','Total'],rs.map(s=>[s.inv,dts(s.date),cust(s.cust)?.name||'Walk-in',s.lines.reduce((a,l)=>a+l.qty,0),s.method,s.sub,s.da,s.tot]),[3,5,6,7])}
+  if(k==='revenue'){const m={};SALES.filter(s=>s.date>=f&&s.date<t).forEach(s=>{const d=ds(s.date);const x=m[d]||(m[d]=[d,0,0,0,0,0,0]);x[1]++;x[2]+=s.sub;x[3]+=s.da;x[4]+=s.tot;x[5]+=s.lines.reduce((a,l)=>a+l.qty*l.cost,0)});return R(['Date','Transactions','Gross Sales','Discounts','Net Revenue','Cost of Goods','Gross Profit'],Object.values(m).map(x=>{x[6]=x[4]-x[5];return x}),[1,2,3,4,5,6])}
+  if(k==='pl'){const rs=SALES.filter(s=>s.date>=f&&s.date<t);const g=rs.reduce((a,s)=>a+s.sub,0),d=rs.reduce((a,s)=>a+s.da,0),n=g-d,c=rs.reduce((a,s)=>a+s.lines.reduce((b,l)=>b+l.qty*l.cost,0),0),ex=BATCHES.filter(b=>b.exp<=T).reduce((a,b)=>a+b.qty*b.pp,0);return R(['Item','Amount'],[['Gross sales',g],['Less: discounts given',d],['Net sales (revenue)',n],['Less: cost of goods sold',c],['Gross profit',n-c],['Less: expired stock write-off',ex],['Net profit (estimated)',n-c-ex]])}
+  if(k==='inventory'||k==='low'){const ms=MEDS.filter(m=>m.status==='Active'&&(k==='inventory'||sellable(m)<=m.reorder));return R(['Code','Medicine','Category','Selling Price','Stock','Reorder Level','Expired Qty','Stock Status'],ms.map(m=>[m.code,m.name,cat(m.cat).name,m.sp,sellable(m),m.reorder,expiredQty(m),sellable(m)===0?'Out of stock':sellable(m)<=m.reorder?'Low stock':'OK']),[4,6])}
+  if(k==='expired')return R(['Code','Medicine','Batch No','Qty','Expiry Date','Days Expired','Cost Value'],BATCHES.filter(b=>b.qty>0&&b.exp<=T).map(b=>[med(b.med).code,med(b.med).name,b.bn,b.qty,ds(b.exp),-days(b.exp),b.qty*b.pp]),[3,6]);
+  if(k==='soon')return R(['Code','Medicine','Batch No','Qty','Expiry Date','Days Left','Retail Value'],BATCHES.filter(b=>b.qty>0&&b.exp>T&&days(b.exp)<=S.set.expiryDays).sort((a,b)=>a.exp-b.exp).map(b=>[med(b.med).code,med(b.med).name,b.bn,b.qty,ds(b.exp),days(b.exp),b.qty*b.sp]),[3,6]);
+  if(k==='purchases')return R(['Purchase No','Date','Supplier','Invoice','Units','Status','Total'],PURS.filter(p=>p.date>=f&&p.date<t).map(p=>[p.no,ds(p.date),sup(p.sup).name,p.inv,p.lines.reduce((a,l)=>a+l.qty,0),p.status,p.lines.reduce((a,l)=>a+l.qty*l.cost,0)]),[4,6]);
+  if(k==='suppliers')return R(['Code','Company','Contact','Phone','Orders','Received Value','Status'],SUPS.map(s=>{const ps=PURS.filter(p=>p.sup===s.id&&p.date>=f&&p.date<t);return [s.code,s.name,s.contact,s.phone,ps.length,ps.filter(p=>p.status==='Received').reduce((a,p)=>a+p.lines.reduce((b,l)=>b+l.qty*l.cost,0),0),s.active?'Active':'Inactive']}),[4,5]);
+  return R(['Date & Time','User','Action','Entity','Details'],AUDIT.filter(a=>a.t>=f&&a.t<t).map(a=>[dts(a.t),a.u,a.a,a.e,a.d]))};
+P.reports={t:'Reports',s:()=>'Live reports with preview, PDF export and printing',r(){const avail=REPORTS.filter(r=>r[4]==='s'?S.user.role==='Administrator':r[4]==='a'?S.user.role==='Administrator':can('reports'));const o=S.rep;const def=avail.find(r=>r[0]===o.type);
+  let body='<div class="mut">Choose a report on the left to preview it.</div>';
+  if(def){let from=o.from,to=o.to;const td=pd(to);if(def[0]==='daily')from=to;if(def[0]==='weekly')from=ds(new Date(td.getFullYear(),td.getMonth(),td.getDate()-6));if(def[0]==='monthly'){from=ds(new Date(td.getFullYear(),td.getMonth(),1));to=ds(new Date(td.getFullYear(),td.getMonth()+1,0))}
+   const rep=buildReport(def[0],from,to);const rows=rep.rows.filter(r=>match(o.q,...r));const isMoney=(c)=>/Total|Discount|Price|Sales|Revenue|Cost|Profit|Value|Amount/.test(c);
+   const sub=def[5]==='none'?`As of ${ds(T)}`:from===to?`Date: ${from}`:`Period: ${from} to ${to}`;
+   body=`<h3 style="margin-bottom:2px">${esc(def[1])}</h3><div class="mut small" style="margin-bottom:10px">${esc(sub)} · generated ${dts(new Date())} by ${esc(S.user.name)}</div><div class="scroll"><table class="stack"><thead><tr>${rep.cols.map(c=>`<th class="${isMoney(c)?'n':''}">${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td class="${typeof v==='number'?'n':''}">${typeof v==='number'?(isMoney(rep.cols[i])?fmt(v):v.toLocaleString()):esc(v)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${rep.cols.length}" class="mut">No records found for the selected criteria.</td></tr>`}</tbody></table></div>
+   <div class="sum"><div><span class="mut small">Records</span><b>${rows.length}</b></div>${rep.tot.map(i=>`<div><span class="mut small">Total ${esc(rep.cols[i])}</span><b>${isMoney(rep.cols[i])?money(rows.reduce((a,r)=>a+r[i],0)):rows.reduce((a,r)=>a+r[i],0).toLocaleString()}</b></div>`).join('')}</div>`;
+   S.repCsv=[rep.cols,...rows].map(r=>r.map(v=>`"${String(typeof v==='number'?r2(v):v).replace(/"/g,'""')}"`).join(',')).join('\n')}
+  return `<div class="g2 rep"><div class="card replist"><h3>Available reports</h3>${avail.map(r=>`<button class="${o.type===r[0]?'on':''}" data-a="rep" data-k="${r[0]}"><span class="k"><i class="mdi mdi-${r[3]}"></i></span><span><b>${esc(r[1])}</b><br><span class="mut small">${esc(r[2])}</span></span></button>`).join('')}</div>
+  <div class="stack-y"><div class="card"><div class="row" style="align-items:flex-end">${def&&def[5]==='range'?`<label class="fld" style="margin:0"><span>From</span><input type="date" id="r-from" data-r="from" value="${o.from}"></label><label class="fld" style="margin:0"><span>To</span><input type="date" id="r-to" data-r="to" value="${o.to}"></label>`:''}${def&&def[5]==='one'?`<label class="fld" style="margin:0"><span>Report date</span><input type="date" id="r-to" data-r="to" value="${o.to}"></label>`:''}${def&&def[5]==='none'?'<span class="mut small">Shows the current position (no date filter).</span>':''}
+  <input class="in" style="flex:1 1 180px" id="r-q" data-r="q" placeholder="Search within report" value="${esc(o.q)}"><button class="btn ghost" data-a="csv" ${def?'':'disabled'}><i class="mdi mdi-content-copy"></i> Copy as CSV</button></div><p class="mut small" style="margin:10px 0 0"><i class="mdi mdi-file-pdf-box"></i> PDF export (QuestPDF) and printing run in the desktop app.</p></div><div class="card">${body}</div></div></div>`}};
+
+P.settings={t:'System Settings',s:()=>'Pharmacy details, receipt, currency, stock and expiry alert settings',r(){if(!S.form)S.form={...S.set};
+  return `${errBox()}<div class="g2 even"><div class="stack-y"><div class="card"><h3><i class="mdi mdi-hospital-building" style="color:var(--blue)"></i> Pharmacy information</h3>${F('name','Pharmacy name *')}${F('address','Address *')}${F('phone','Contact number *')}${F('email','Email')}${F('reg','Registration number')}</div>
+  <div class="card"><h3><i class="mdi mdi-receipt" style="color:var(--blue)"></i> Receipt settings</h3>${F('header','Receipt header')}${F('footer','Receipt footer',{type:'area'})}${F('showCustomer','Print customer name on receipts',{type:'check'})}</div></div>
+  <div class="stack-y"><div class="card"><h3><i class="mdi mdi-cash-multiple" style="color:var(--blue)"></i> Currency</h3><div class="two">${F('code','Currency code')}${F('symbol','Symbol')}</div><div class="mut small">Sri Lankan Rupee: code LKR, symbol Rs.</div></div>
+  <div class="card"><h3><i class="mdi mdi-bell-alert" style="color:var(--blue)"></i> Stock and expiry alerts</h3>${F('expiryDays','Expiry alert (days before expiry)',{type:'number',step:'1'})}${F('reorder','Default reorder level for new medicines',{type:'number',step:'1'})}${F('lowAlerts','Show low-stock alerts',{type:'check'})}</div>
+  <div class="card"><h3><i class="mdi mdi-percent" style="color:var(--blue)"></i> Authorised discounts</h3><div class="two">${F('maxCashier','Cashier max %',{type:'number',step:'0.5'})}${F('maxPharm','Pharmacist max %',{type:'number',step:'0.5'})}</div><div class="mut small">Administrators may apply any discount up to 100%.</div></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" data-a="setReset">Discard changes</button><button class="btn" data-a="setSave"><i class="mdi mdi-content-save"></i> Save settings</button></div></div></div>`}};
+
+// ---------- rendering ----------
+const NAV=[['dashboard','Dashboard','view-dashboard'],['pos','Point of Sale','cash-register'],['medicines','Medicines','pill'],['inventory','Inventory & Batches','package-variant-closed'],['categories','Categories','shape'],['suppliers','Suppliers','truck-delivery'],['purchases','Purchases','clipboard-list'],['customers','Customers','account-group'],['reports','Reports','file-chart'],['users','Users','account-cog'],['settings','Settings','cog']];
+function render(){const a=document.activeElement,id=a?.id,pos=a?.selectionStart;
+  $('#nav').innerHTML=NAV.filter(n=>can(n[0])).map(n=>`<button class="${S.page===n[0]?'on':''}" data-a="go" data-p="${n[0]}"><i class="mdi mdi-${n[2]}"></i>${n[1]}</button>`).join('');
+  const pg=P[S.page];$('#pt').textContent=pg.t;$('#ps').textContent=pg.s();charts=[];ro.disconnect();
+  $('#page').innerHTML=pg.r();pg.after?.();
+  if(id){const el=document.getElementById(id);if(el){el.focus();try{if(pos!=null&&el.setSelectionRange)el.setSelectionRange(pos,pos)}catch(e){}}}}
+const go=p=>{S.page=p;S.sel=null;S.err={};S.form=P[p].o?P[p].o.blank():null;render();scrollTo(0,0)};
+function login(u,pw){const usr=USERS.find(x=>x.u===u.trim());const e=$('#lerr');
+  if(!u.trim()||!pw){e.textContent='Please enter your username and password.';e.hidden=false;return}
+  if(!usr||usr.pw!==pw){e.textContent='Invalid username or password.';e.hidden=false;return}
+  if(!usr.active){e.textContent='This account has been deactivated. Please contact the administrator.';e.hidden=false;return}
+  e.hidden=true;usr.last=dts(new Date());S.user=usr;audit('Login','User',usr.u+' signed in');
+  $('#login').style.display='none';$('#app').classList.add('on');$('#meName').textContent=usr.name;$('#meRole').textContent=usr.role;$('#av').textContent=usr.name.split(' ').filter(Boolean).slice(-2).map(w=>w[0]).join('').toUpperCase();
+  $('#today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});go('dashboard')}
+const sale=s=>{const c=cust(s.cust),w=38,L=(a,b)=>a+String(b).padStart(w-a.length),line='-'.repeat(w),ctr=t=>' '.repeat(Math.max(0,(w-t.length)>>1))+t;
+  return [ctr(S.set.name),ctr(S.set.header),ctr(S.set.address),ctr('Tel: '+S.set.phone),line,'Invoice : '+s.inv,'Date    : '+dts(s.date),'Cashier : '+(USERS.find(u=>u.id===s.user)?.name||''),S.set.showCustomer?'Customer: '+(c?c.name:'Walk-in Customer'):null,line,
+   ...s.lines.flatMap(l=>[med(l.med).name.slice(0,w),L(`  ${l.qty} x ${fmt(l.price)}  ${BATCHES.find(b=>b.id===l.batch)?.bn||''}`,fmt(l.qty*l.price))]),line,L('Sub total',fmt(s.sub)),s.da?L(`Discount (${s.dp}%)`,'-'+fmt(s.da)):null,L(`TOTAL (${S.set.code})`,fmt(s.tot)),L('Paid by '+s.method,fmt(s.tend)),s.method==='Cash'&&s.tend>s.tot?L('Change',fmt(s.tend-s.tot)):null,s.ref?L('Reference',s.ref):null,line,ctr(S.set.footer)].filter(x=>x!=null).join('\n')};
+const showReceipt=(s,isNew)=>modal(`${isNew?`<div class="errbox" style="background:var(--okl);color:var(--ok)"><i class="mdi mdi-check-circle"></i> Sale completed - ${esc(s.inv)}</div>`:`<h3 style="margin-top:0">Receipt ${esc(s.inv)}</h3>`}<div class="receipt">${esc(sale(s))}</div><p class="mut small">Print and Save PDF are available in the desktop app.</p><div class="row" style="justify-content:flex-end"><button class="btn navy" data-a="close">Done</button></div>`);
+
+// ---------- actions ----------
+const A={
+ demo:d=>{const u=USERS.find(x=>x.u===d.u);$('#lu').value=u.u;$('#lp').value=u.pw;login(u.u,u.pw)},
+ logout:()=>ask('Do you want to sign out?',()=>{audit('Logout','User',S.user.u+' signed out');S.user=null;$('#app').classList.remove('on');$('#login').style.display='';$('#lp').value=''}),
+ go:d=>go(d.p),refresh:()=>{render();toast('Refreshed')},close:closeModal,yes:()=>{closeModal();const f=pending;pending=null;f&&f()},
+ sel:d=>{const o=P[S.page].o;S.sel=+d.id;S.err={};if(o){const x=o.get(d.id);S.form=o.toForm?o.toForm(x):{...x}}render()},
+ new:()=>{const o=P[S.page].o;S.sel=null;S.err={};S.form=o.blank();render()},
+ save:()=>{const o=P[S.page].o;const f={...S.form};const e=o.validate(f);S.err=e;if(Object.keys(e).length){render();return}const isNew=!f.id;const x=o.save(f);audit(isNew?'Create':'Update',o.one,x.name||x.bn||x.u||'');S.sel=x.id;S.form=o.toForm?o.toForm(x):{...x};toast(`${o.one[0].toUpperCase()+o.one.slice(1)} ${isNew?'added':'updated'} successfully.`);render()},
+ del:()=>{const o=P[S.page].o;const x=o.get(S.form.id);ask(`Delete ${x.name||x.bn}? This cannot be undone.`,()=>{try{o.del(x);audit('Delete',o.one,x.name||'');S.sel=null;S.form=o.blank();toast(`${o.one} deleted.`);render()}catch(err){warn(err.message)}},'Delete')},
+ resetPw:()=>{const f=S.form;const pe=pwErr(f.pw);S.err={};if(pe)S.err.pw=pe;else if(f.pw!==f.pw2)S.err.pw2='Passwords do not match.';if(!Object.keys(S.err).length){USERS.find(u=>u.id===f.id).pw=f.pw;f.pw=f.pw2='';audit('ResetPassword','User',f.u);toast('Password reset for '+f.u+'.')}render()},
+ posSel:d=>{const p=S.pos;p.med=+d.id;p.batch=0;p.qty=1;render()},
+ addCart:()=>{const p=S.pos,m=med(p.med);const qty=+p.qty;try{if(!Number.isInteger(qty)||qty<=0)throw new Error('Quantity must be a positive whole number.');const res={};p.cart.forEach(c=>res[c.batch]=(res[c.batch]||0)+c.qty);
+   let al;if(!p.batch)al=fefo(m,qty,res);else{const b=BATCHES.find(x=>x.id===p.batch);const free=b.qty-(res[b.id]||0);if(qty>free)throw new Error(`Insufficient stock in batch ${b.bn}: ${Math.max(free,0)} unit(s) available.`);al=[{b,q:qty}]}
+   al.forEach(({b,q})=>{const c=p.cart.find(x=>x.batch===b.id);if(c)c.qty+=q;else p.cart.push({med:m.id,batch:b.id,bn:b.bn,exp:b.exp,price:b.sp,max:b.qty,qty:q})});p.qty=1;render()}catch(err){warn(err.message)}},
+ qty:d=>{const c=S.pos.cart[+d.i],n=c.qty+(+d.d);if(n<=0)S.pos.cart.splice(+d.i,1);else if(n>c.max){warn(`Only ${c.max} unit(s) are available in batch ${c.bn}.`);return}else c.qty=n;render()},
+ rmCart:d=>{S.pos.cart.splice(+d.i,1);render()},
+ clearCart:()=>ask('Remove all items from the cart?',()=>{Object.assign(S.pos,{cart:[],disc:0,tend:'',ref:'',cust:''});render()}),
+ checkout:()=>{const p=S.pos;const sub=r2(p.cart.reduce((a,c)=>a+r2(c.price*c.qty),0)),max=maxDisc(),disc=+p.disc||0;
+   try{if(!p.cart.length)throw new Error('The cart is empty. Add at least one medicine.');if(disc<0||disc>max)throw new Error(`You are authorised to give a maximum discount of ${max}%.`);
+   const da=r2(sub*disc/100),tot=r2(sub-da);let tend=tot;
+   if(p.method==='Cash'){tend=p.tend===''?NaN:+p.tend;if(!(tend>=tot))throw new Error(`Amount tendered (${fmt(isNaN(tend)?0:tend)}) is less than the total (${fmt(tot)}).`)}else if(String(p.ref).trim().length<4)throw new Error(p.method==='Card'?'Enter the card approval code or last 4 digits (at least 4 characters).':'Enter the transaction reference number (at least 4 characters).');
+   for(const c of p.cart){const b=BATCHES.find(x=>x.id===c.batch);if(b.exp<=T)throw new Error(`Batch ${b.bn} has expired and cannot be sold.`);if(b.qty<c.qty)throw new Error(`Insufficient stock for ${med(c.med).name} batch ${b.bn}.`)}
+   p.cart.forEach(c=>BATCHES.find(x=>x.id===c.batch).qty-=c.qty);
+   const day=ds(T).replace(/-/g,''),n=SALES.filter(s=>s.inv.includes(day)).length+1;
+   const s={id:SALES.length+1,inv:`INV-${day}-${String(n).padStart(4,'0')}`,date:new Date(),cust:p.cust?+p.cust:null,user:S.user.id,lines:p.cart.map(c=>({med:c.med,batch:c.batch,qty:c.qty,price:c.price,cost:BATCHES.find(b=>b.id===c.batch).pp})),sub,dp:disc,da,tot,method:p.method,tend,ref:p.method==='Cash'?'':String(p.ref).trim()};
+   SALES.push(s);audit('Sale','Sale',`${s.inv}: total ${fmt(tot)}, ${s.method}`);Object.assign(p,{cart:[],disc:0,tend:'',ref:'',cust:'',med:null,batch:0,qty:1});render();showReceipt(s,true)}catch(err){warn(err.message)}},
+ receipt:d=>showReceipt(SALES.find(s=>s.id===+d.id)),
+ poAdd:()=>{const o=S.po;S.err={};const m=med(o.med);const bn=String(o.bn).trim().toUpperCase();let e='';
+   if(!m)e='Select a medicine.';else if(!bn)e='Batch number is required.';else if(!(+o.qty>0)||!Number.isInteger(+o.qty))e='Quantity must be a positive whole number.';else if(+o.cost<0)e='Cost cannot be negative.';else if(+o.sell<+o.cost)e='Selling price cannot be lower than cost.';else if(!o.mfg||pd(o.mfg)>T)e='Enter a valid manufacturing date.';else if(!o.exp||pd(o.exp)<=T)e='Expiry date must be in the future.';else if(pd(o.exp)<=pd(o.mfg))e='Expiry must be after the manufacturing date.';else if(o.lines.some(l=>l.med===m.id&&l.bn===bn))e='This batch is already in the order.';
+   if(e){S.err.line=e;render();return}o.lines.push({med:m.id,bn,mfg:o.mfg,exp:o.exp,qty:+o.qty,cost:+o.cost,sell:+o.sell});o.bn='';o.qty=1;render()},
+ poRm:d=>{S.po.lines.splice(+d.i,1);render()},
+ poClear:()=>{S.po={...S.po,sup:'',inv:'',lines:[],med:'',bn:'',qty:1,cost:0,sell:0};S.err={};render()},
+ poSave:()=>{const o=S.po;S.err={};if(!o.sup)S.err.sup='Select a supplier.';if(!String(o.inv).trim())S.err.inv='Supplier invoice number is required.';else if(PURS.some(p=>p.sup===+o.sup&&p.inv===o.inv.trim()))S.err.inv='This supplier invoice has already been recorded (duplicate invoice).';if(Object.keys(S.err).length){render();return}
+   const day=o.date.replace(/-/g,''),n=PURS.filter(p=>p.no.includes(day)).length+1;const p={id:PURS.length+1,no:`PO-${day}-${String(n).padStart(3,'0')}`,sup:+o.sup,inv:o.inv.trim(),date:pd(o.date),status:'Pending',lines:o.lines.map(l=>({...l,mfg:pd(l.mfg),exp:pd(l.exp)}))};PURS.push(p);
+   if(o.now)receive(p);S.sel=p.id;S.po={...S.po,sup:'',inv:'',lines:[],bn:'',qty:1};toast(o.now?`Purchase ${p.no} saved and stock received into inventory.`:`Purchase order ${p.no} saved.`);render()},
+ poReceive:()=>{const p=PURS.find(x=>x.id===S.sel);ask(`Confirm delivery of ${p.no} from ${sup(p.sup).name}? All items will be added to inventory.`,()=>{try{receive(p);toast('Purchase received - inventory updated.');render()}catch(err){warn(err.message)}},'Receive')},
+ poCancel:()=>{const p=PURS.find(x=>x.id===S.sel);ask(`Cancel purchase order ${p.no}?`,()=>{p.status='Cancelled';audit('Cancel','Purchase',p.no);render()})},
+ rep:d=>{S.rep.type=d.k;S.rep.q='';render()},
+ csv:async()=>{try{await navigator.clipboard.writeText(S.repCsv||'');toast('Report copied as CSV.')}catch(e){warn('Copy was blocked by the browser.')}},
+ setReset:()=>{S.form={...S.set};S.err={};render()},
+ setSave:()=>{const f=S.form,e={};if(!String(f.name).trim())e.name='Pharmacy name is required.';if(!String(f.address).trim())e.address='Pharmacy address is required.';if(!String(f.phone).trim())e.phone='Contact number is required.';if(!emailOk(f.email))e.email='Enter a valid email address.';if(!/^[A-Za-z]{3}$/.test(f.code))e.code='Currency code must be a 3-letter ISO code (e.g. LKR).';if(!String(f.symbol).trim())e.symbol='Currency symbol is required.';if(!(+f.expiryDays>=1&&+f.expiryDays<=730))e.expiryDays='Expiry alert days must be between 1 and 730.';if(!(+f.maxCashier>=0&&+f.maxCashier<=100))e.maxCashier='Discount must be between 0 and 100%.';if(!(+f.maxPharm>=0&&+f.maxPharm<=100))e.maxPharm='Discount must be between 0 and 100%.';
+   S.err=e;if(!Object.keys(e).length){Object.assign(S.set,{...f,code:f.code.toUpperCase(),expiryDays:+f.expiryDays,reorder:+f.reorder,maxCashier:+f.maxCashier,maxPharm:+f.maxPharm});audit('Update','SystemSettings','Settings updated');toast('Settings saved.')}render()}};
+function receive(p){if(p.status!=='Pending')throw new Error('This purchase order has already been received or cancelled. Stock was not changed.');
+  for(const l of p.lines){const ex=BATCHES.find(b=>b.med===l.med&&b.bn===l.bn);if(ex&&ds(ex.exp)!==ds(l.exp))throw new Error(`Batch ${l.bn} already exists with a different expiry date.`)}
+  p.lines.forEach(l=>{const ex=BATCHES.find(b=>b.med===l.med&&b.bn===l.bn);if(ex){ex.qty+=l.qty;ex.pp=l.cost;ex.sp=l.sell}else BATCHES.push({id:Math.max(...BATCHES.map(b=>b.id))+1,med:l.med,bn:l.bn,sup:p.sup,pp:l.cost,sp:l.sell,qty:l.qty,mfg:l.mfg,exp:l.exp})});p.status='Received';audit('Receive','Purchase',p.no)}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el.dataset,el)}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();login($('#lu').value,$('#lp').value)});
+let qt;
+document.addEventListener('input',e=>{const el=e.target,d=el.dataset;const val=el.type==='checkbox'?el.checked:el.value;
+  if(d.f){S.form[d.f]=val;if(S.err[d.f]){delete S.err[d.f];el.closest('.fld')?.classList.remove('bad');el.parentElement.querySelector('em')?.remove()}
+    if(S.page==='inventory'&&d.f==='med'&&!S.form.id){const m=med(val);if(m){S.form.pp=m.pp;S.form.sp=m.sp;render()}}}
+  if(d.q!==undefined){S.q[d.q]=val;clearTimeout(qt);qt=setTimeout(()=>{if(d.q==='posq')S.pos.q=val;render()},el.tagName==='SELECT'?0:250)}
+  if(d.po){S.po[d.po]=val;if(d.po==='med'){const m=med(val);if(m){S.po.cost=m.pp;S.po.sell=m.sp}render()}}
+  if(d.r){S.rep[d.r]=val;clearTimeout(qt);qt=setTimeout(render,d.r==='q'?250:0)}
+  const p=S.pos;if(el.id==='posb'){p.batch=+val;}if(el.id==='posqty')p.qty=val;if(el.id==='posc')p.cust=val;if(el.id==='posm'){p.method=val;render()}if(el.id==='posd'){p.disc=val===''?0:+val;clearTimeout(qt);qt=setTimeout(render,300)}if(el.id==='post'){p.tend=val;clearTimeout(qt);qt=setTimeout(render,400)}if(el.id==='posr')p.ref=val});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='posqty'){e.preventDefault();A.addCart()}if(e.key==='F9'&&S.page==='pos'){e.preventDefault();A.checkout()}});
+}
+</script>
+</body>
+</html>
